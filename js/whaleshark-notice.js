@@ -75,7 +75,7 @@
     const st = d.status;
     const n = parseInt(d.count, 10) || 0;
     const badge = st === 'sighted' && n > 0 ? t.sighted(n) : st === 'closed' ? t.closed : t.searching;
-    const dateTxt = new Date(d.date + 'T12:00:00+08:00').toLocaleDateString(t.locale, { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+    const dateTxt = new Date(d.date + 'T12:00:00+08:00').toLocaleDateString(t.locale, { timeZone: 'Asia/Manila', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
     const cond = ['waves', 'wind', 'vis'].filter(k => d[k]).map(k => `<div><span>${t[k]}</span><b>${esc(t.c[d[k]] || d[k])}</b></div>`).join('');
     const note = lang() === 'ko' && d.note ? `<div class="wsn-note"><b>${t.note}</b> · ${esc(d.note)}</div>` : '';
 

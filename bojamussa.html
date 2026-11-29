@@ -276,12 +276,13 @@ try { sessionStorage.setItem('ws_ref', 'BOJAMUSSA'); localStorage.setItem('ws_re
 <script>
 (function () {
   // 언어: 폰 언어가 한국어면 한국어, 그 밖에는 영어 (예약폼에서 고른 언어가 있으면 그걸 따른다)
-  let saved = null;
-  try { saved = localStorage.getItem('ws_lang'); } catch (_) {}
-  // ?lang=en / ?lang=ko 로 강제 (예약폼까지 이어지게 저장)
+  // 언어: 고른 언어(ws_lang)가 있으면 그것, 없으면 폰 언어 (메인 사이트와 같은 5개 언어)
+  const LANGS = ['ko', 'en', 'zh', 'ja', 'ru'];
+  let lang = null;
+  try { lang = localStorage.getItem('ws_lang'); } catch (_) {}
   const qLang = new URLSearchParams(location.search).get('lang');
-  if (qLang === 'en' || qLang === 'ko') { saved = qLang; try { localStorage.setItem('ws_lang', qLang); } catch (_) {} }
-  const lang = saved === 'ko' || (!saved && (navigator.language || '').toLowerCase().startsWith('ko')) ? 'ko' : 'en';
+  if (LANGS.includes(qLang)) { lang = qLang; try { localStorage.setItem('ws_lang', qLang); } catch (_) {} }
+  if (!LANGS.includes(lang)) { const nav = (navigator.language || '').toLowerCase().slice(0, 2); lang = LANGS.includes(nav) ? nav : 'en'; }
   document.documentElement.lang = lang;
   // 가격은 reservation.html의 PRICES.FOREIGN과 같아야 한다
   const L = {
@@ -312,10 +313,53 @@ try { sessionStorage.setItem('ws_ref', 'BOJAMUSSA'); localStorage.setItem('ws_re
       ttHead: '07:30 – 12:30 · about 5 hours', ttNote: 'Times may vary with sea and weather conditions.',
       rows: [['07:30 AM', 'Meet at Jollibee, Main Road', ''], ['09:00 AM', 'Transfer to Libertad', 'About 1 hour'], ['09:30 AM', 'Arrive in Libertad', 'Briefing & safety instructions'],
         ['10:00 AM', 'Whale shark watching', 'About 30 minutes'], ['10:30 AM', 'Quick freshwater rinse', ''], ['11:30 AM', 'Return to Boracay', 'About 1 hour'], ['12:30 PM', 'Drop-off at Jollibee, Main Road', '']]
+    },
+    zh: {
+      title: 'BOJAMUSSA x 长滩岛鲸鲨', tag: 'BOJAMUSSA X 鲸鲨', h1a: '长滩岛', h1b: '鲸鲨',
+      nF: '快速通道', sF: '水下摄影 · 减少等候', nR: '普通行程', sR: '基础套餐',
+      per: '每人价格', inc: '费用包含', info: '行程信息', tt: '时间安排', cta: '立即预订',
+      F: ['门票、观赏费及环保费', '往返陆路接送', '救生衣和脚蹼', '行李寄存及饮用水', '水下照片和视频', '快速通道 — 减少排队等候'],
+      R: ['门票、观赏费及环保费', '往返拼车', '当地导游', '救生衣和脚蹼'],
+      notInc: ['不包含', '水下摄影、快速通道入场'],
+      common: [['集合地点', '长滩岛主路 Jollibee'], ['集合时间', '07:30 AM'],
+        ['行程时长', '约 5–6 小时<small>*可能因海况和天气而变化</small>']],
+      pay: [['付款方式', '在线支付（银行卡 · GCash · Maya · QR Ph）'], ['预订确认', '付款后立即通过邮件发送电子凭证']],
+      ttHead: '07:30 – 12:30 · 约 5 小时', ttNote: '时间可能因海况和天气而变化。',
+      rows: [['07:30 AM', '主路 Jollibee 集合', ''], ['09:00 AM', '前往利伯塔德', '约 1 小时'], ['09:30 AM', '抵达利伯塔德', '说明及安全须知'],
+        ['10:00 AM', '观赏鲸鲨', '约 30 分钟'], ['10:30 AM', '简单冲洗', ''], ['11:30 AM', '返回长滩岛', '约 1 小时'], ['12:30 PM', '抵达主路 Jollibee', '']]
+    },
+    ja: {
+      title: 'BOJAMUSSA x ボラカイ ジンベエザメ', tag: 'BOJAMUSSA X ジンベエザメ', h1a: 'ボラカイ', h1b: 'ジンベエザメ',
+      nF: 'ファストトラック', sF: '水中撮影 · 待ち時間最小', nR: 'レギュラー', sR: '基本プラン',
+      per: 'お一人様料金', inc: '料金に含まれるもの', info: 'ツアー情報', tt: 'タイムテーブル', cta: '予約する',
+      F: ['入場料・観覧料・環境税', '往復送迎', 'ライフジャケット・フィン', '荷物預かり・飲料水', '水中写真・動画', 'ファストトラック — 待ち時間を最小限に'],
+      R: ['入場料・観覧料・環境税', '往復乗合車', '現地ガイド', 'ライフジャケット・フィン'],
+      notInc: ['含まれないもの', '水中撮影、ファストトラック入場'],
+      common: [['集合場所', 'ボラカイ メインロードのジョリビー'], ['集合時間', '07:30 AM'],
+        ['所要時間', '約5〜6時間<small>*海況や天候により変わる場合があります</small>']],
+      pay: [['お支払い', 'オンライン決済（カード · GCash · Maya · QR Ph）'], ['予約確定', 'お支払い後すぐにEバウチャーをメール送信']],
+      ttHead: '07:30 – 12:30 · 約5時間', ttNote: '海況や天候により時間が変わる場合があります。',
+      rows: [['07:30 AM', 'メインロードのジョリビーに集合', ''], ['09:00 AM', 'リベルタッドへ移動', '約1時間'], ['09:30 AM', 'リベルタッド到着', '説明・安全講習'],
+        ['10:00 AM', 'ジンベエザメ観賞', '約30分'], ['10:30 AM', '簡単なシャワー', ''], ['11:30 AM', 'ボラカイへ戻る', '約1時間'], ['12:30 PM', 'メインロードのジョリビー到着', '']]
+    },
+    ru: {
+      title: 'BOJAMUSSA x Китовые акулы Боракая', tag: 'BOJAMUSSA X WHALE SHARK', h1a: 'Боракай', h1b: 'Китовые акулы',
+      nF: 'Fast Track', sF: 'Подводная съёмка · Минимум ожидания', nR: 'Обычный', sR: 'Базовый вариант',
+      per: 'Цена за человека', inc: 'Что включено', info: 'Информация о туре', tt: 'Расписание', cta: 'Забронировать',
+      F: ['Входные, смотровые и экологические сборы', 'Трансфер туда и обратно', 'Спасжилет и ласты', 'Хранение багажа и питьевая вода', 'Подводные фото и видео', 'Fast Track — минимум ожидания'],
+      R: ['Входные, смотровые и экологические сборы', 'Общий трансфер туда и обратно', 'Местный гид', 'Спасжилет и ласты'],
+      notInc: ['Не включено', 'Подводная съёмка, вход Fast Track'],
+      common: [['Место встречи', 'Jollibee, Main Road, Боракай'], ['Время встречи', '07:30 AM'],
+        ['Длительность', 'Около 5–6 часов<small>*Зависит от моря и погоды</small>']],
+      pay: [['Оплата', 'Онлайн (карта · GCash · Maya · QR Ph)'], ['Подтверждение', 'Электронный ваучер на почту сразу после оплаты']],
+      ttHead: '07:30 – 12:30 · около 5 часов', ttNote: 'Время может меняться в зависимости от моря и погоды.',
+      rows: [['07:30 AM', 'Встреча у Jollibee, Main Road', ''], ['09:00 AM', 'Переезд в Либертад', 'Около 1 часа'], ['09:30 AM', 'Прибытие в Либертад', 'Брифинг и инструктаж'],
+        ['10:00 AM', 'Наблюдение за китовыми акулами', 'Около 30 минут'], ['10:30 AM', 'Быстрый душ', ''], ['11:30 AM', 'Возвращение на Боракай', 'Около 1 часа'], ['12:30 PM', 'Высадка у Jollibee, Main Road', '']]
     }
   }[lang];
   const PRICE = { F: '3,600', R: '2,820' };
   document.title = L.title;
+  document.querySelector('.num sub').textContent = { ko: '/ 1인', en: '/ person', zh: '/ 人', ja: '/ 名', ru: '/ чел.' }[lang];
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = L[el.dataset.i]; });
   document.getElementById('tt').innerHTML = `<div class="tt-head">${L.ttHead}</div>` +
     L.rows.map(([t, d, n]) => `<div class="tt-row"><span class="t">${t}</span><span class="d">${d}${n ? `<small>${n}</small>` : ''}</span></div>`).join('') +
@@ -337,6 +381,6 @@ try { sessionStorage.setItem('ws_ref', 'BOJAMUSSA'); localStorage.setItem('ws_re
   render();
 })();
 </script>
-<script src="/js/whaleshark-notice.js?v=2" defer></script>
+<script src="/js/whaleshark-notice.js?v=3" defer></script>
 </body>
 </html>
