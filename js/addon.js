@@ -123,7 +123,7 @@
 
   const tour = () => ((document.querySelector('input[name="tourType"]:checked') || {}).value || '').trim();
   // 이 달에 투어하는 예약은 말룸파티 옵션을 고를 수 없다 (YYYY-MM)
-  const BLOCKED_MONTHS = ['2026-11'];
+  const BLOCKED_MONTHS = [];
   const dateVal = () => ((document.getElementById('date') || {}).value || '');
   const monthOk = () => !BLOCKED_MONTHS.includes(dateVal().slice(0, 7));
   const eligible = () => (tour() === 'F' || tour() === 'VF') && monthOk();
