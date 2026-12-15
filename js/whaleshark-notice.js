@@ -44,9 +44,8 @@
   function css() {
     const s = document.createElement('style');
     s.textContent = `
-#wsn-overlay{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:16px;animation:wsnFade .25s ease}
-@keyframes wsnFade{from{opacity:0}to{opacity:1}}
-@keyframes wsnUp{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+#wsn-overlay{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+@keyframes wsnUp{from{transform:translateY(18px)}to{transform:none}}
 #wsn-card{width:100%;max-width:380px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:wsnUp .3s ease;font-family:inherit;color:#0f172a}
 #wsn-card .wsn-hero{position:relative;aspect-ratio:736/460;background:#1d4f91 url(/assets/whaleshark-popup.webp) center/cover}
 #wsn-card .wsn-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,37,80,.05) 40%,rgba(10,37,80,.78))}
