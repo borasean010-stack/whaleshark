@@ -739,3 +739,6 @@ html, body { overflow-x: clip; }
 .price-preview strong#pp-price { font-size: 0.95rem; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
 .price-preview .price-total { flex-basis: 100%; font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); font-weight: 600; }
 .price-preview .price-total b { font-size: 1.35rem; font-weight: 900; color: #00e5ff; margin-left: 4px; }
+
+/* 레귤러 미팅 장소 사진 (TGH 그릴하우스) */
+.meeting-photo img { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 14px; }

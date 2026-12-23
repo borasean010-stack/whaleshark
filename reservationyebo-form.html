@@ -33,7 +33,7 @@
 <link rel="canonical" href="https://boracaywhaleshark.com/reservationyebo">
 
 <link rel="stylesheet" href="css/style.css"> <!-- for nav -->
-<link rel="stylesheet" href="css/reservation.css?v=1794001200">
+<link rel="stylesheet" href="css/reservation.css?v=1798000000">
 <!-- Flatpickr (Premium Datepicker) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
@@ -191,6 +191,7 @@
             <label for="pickup" data-en="Pick Up Location *" data-ko="픽업 장소 *" data-zh="接送地点 *" data-ja="ピックアップ場所 *">Pick Up Location *</label>
             <select id="pickup" name="pickup" class="input-luxury" required>
               <option value="Jollibee Main Road" selected data-en="Jollibee Main Road" data-ko="메인로드 졸리비" data-zh="乔利比大道" data-ja="ジョリビー・メインロード">Jollibee Main Road</option>
+              <option value="TGH The Grillhouse, Station 3" hidden data-en="TGH The Grillhouse, Station 3" data-ko="TGH 그릴하우스 (스테이션 3)" data-zh="TGH The Grillhouse（S3）" data-ja="TGH The Grillhouse（ステーション3）" data-ru="TGH The Grillhouse, Station 3">TGH The Grillhouse, Station 3</option>
             </select>
           </div>
 
@@ -200,12 +201,17 @@
             <div id="meeting-select-block" style="display:none;">
               <select id="meetingTime" name="meetingTime" class="input-luxury">
                 <option value="07:30" data-en="07:30 AM" data-ko="오전 07:30" data-zh="上午7:30" data-ja="午前7:30">07:30 AM</option>
+                <option value="08:00" data-en="08:00 AM" data-ko="오전 08:00" data-zh="上午8:00" data-ja="午前8:00">08:00 AM</option>
               </select>
             </div>
 
             <p class="map-caption" id="meeting-fixed-note">Meeting Time: 07:30 AM</p>
 
-            <p class="map-caption" data-en="Meeting Point: Jollibee Main Road, Boracay" data-ko="미팅 장소: 메인로드 졸리비, 보라카이" data-zh="集合地点：长滩岛乔利比大道" data-ja="集合場所：ボラカイ ジョリビー・メインロード">Meeting Point: Jollibee Main Road, Boracay</p>
+            <p class="map-caption" id="meeting-point-jollibee" data-en="Meeting Point: Jollibee Main Road, Boracay" data-ko="미팅 장소: 메인로드 졸리비, 보라카이" data-zh="集合地点：长滩岛乔利比大道" data-ja="集合場所：ボラカイ ジョリビー・メインロード">Meeting Point: Jollibee Main Road, Boracay</p>
+            <div id="meeting-point-tgh" class="meeting-photo" style="display:none;">
+              <a href="https://maps.app.goo.gl/etUbeCRerXFciSaD6" target="_blank" rel="noopener"><img src="/assets/tgh-meeting.webp" alt="TGH The Grillhouse Sportsbar, Station 3, Boracay" width="1200" height="570" loading="lazy"></a>
+              <p class="map-caption" data-en="Meeting Point: TGH The Grillhouse Sportsbar, Station 3 (next to 7-Eleven)" data-ko="미팅 장소: TGH 그릴하우스 스포츠바, 스테이션 3 (세븐일레븐 옆)" data-zh="集合地点：TGH The Grillhouse Sportsbar，S3（7-Eleven 旁）" data-ja="集合場所：TGH The Grillhouse Sportsbar、ステーション3（セブンイレブン隣）" data-ru="Место встречи: TGH The Grillhouse Sportsbar, Station 3 (рядом с 7-Eleven)">Meeting Point: TGH The Grillhouse Sportsbar, Station 3 (next to 7-Eleven)</p>
+            </div>
             <a id="meeting-map-link" href="https://www.google.com/maps/search/?api=1&query=Jollibee+Boracay+Main+Road+Malay+Aklan+Philippines" target="_blank" rel="noopener" class="map-link-btn" data-en="Open in Google Maps" data-ko="구글맵에서 보기" data-zh="在谷歌地图中查看" data-ja="Googleマップで見る">Open in Google Maps</a>
           </div>
 
@@ -395,12 +401,23 @@
     function updateMeetingTime() {
       const selectedValue = document.querySelector('input[name="tourType"]:checked').value;
 
+      // 레귤러는 TGH 그릴하우스(스테이션 3) 08:00, 나머지는 졸리비 07:30
+      const isR = selectedValue === 'R';
+      const pickupSel = document.getElementById('pickup');
+      const want = isR ? 'TGH The Grillhouse, Station 3' : 'Jollibee Main Road';
+      [...pickupSel.options].forEach((o) => { o.hidden = o.disabled = o.value !== want; });
+      pickupSel.value = want;
+      document.getElementById('meeting-point-jollibee').style.display = isR ? 'none' : '';
+      document.getElementById('meeting-point-tgh').style.display = isR ? '' : 'none';
+      document.getElementById('meeting-map-link').href = isR ? 'https://maps.app.goo.gl/etUbeCRerXFciSaD6' : 'https://www.google.com/maps/search/?api=1&query=Jollibee+Boracay+Main+Road+Malay+Aklan+Philippines';
+
       if (selectedValue === 'R' || selectedValue === 'F' || selectedValue === 'VF') {
         meetingTimeGroup.style.display = 'block';
         meetingSelectBlock.style.display = 'none';
         meetingFixedNote.style.display = 'block';
-        meetingFixedNote.textContent = 'Meeting Time: 07:30 AM';
-        meetingSelect.value = '07:30';
+        const fixedTime = selectedValue === 'R' ? '08:00' : '07:30';
+        meetingFixedNote.textContent = 'Meeting Time: ' + fixedTime + ' AM';
+        meetingSelect.value = fixedTime;
       } else {
         meetingTimeGroup.style.display = 'none';
       }

@@ -66,7 +66,7 @@ function priceTierFor(nationality) {
 let currentUid = null;
 let currentAgency = null;
 let selectedTour = "R";
-let selectedMeetingTime = "07:30";
+let selectedMeetingTime = "08:00";
 let selectedAddons = new Set();
 let selectedNationality = "PH";
 let selectedPay = "deposit";
@@ -262,8 +262,8 @@ function toggleGroupFields() {
   updateMeetingTime();
 }
 
-// 레귤러(R)는 고객이 오전 07:30/09:00 중 미팅 시간을 직접 고르고, 패스트트랙/
-// VIP는 같은 07:30에 미팅하지만 선택지 없이 고정입니다. 티켓만(T)과 단독
+// 레귤러(R)는 TGH 그릴하우스(스테이션 3)에서 08:00, 패스트트랙/VIP는
+// 메인로드 졸리비에서 07:30으로 고정입니다. 티켓만(T)과 단독
 // 호핑투어(HG)는 미팅 시간 자체가 없습니다 — reservation.html의 손님용 예약
 // 폼과 동일한 규칙입니다.
 function updateMeetingTime() {
@@ -271,18 +271,21 @@ function updateMeetingTime() {
   const pillsBlock = document.getElementById("meeting-time-pills");
   const fixedNote = document.getElementById("meeting-fixed-note");
   const isGroup = selectedAddons.has("HG");
+  document.getElementById("pickup-tgh").style.display = !isGroup && selectedTour === "R" ? "block" : "none";
   if (isGroup || selectedTour === "T") {
     group.style.display = "none";
     return;
   }
   group.style.display = "block";
   {
-    // 패스트트랙·레귤러·VIP 모두 07:30 고정
     pillsBlock.style.display = "none";
     fixedNote.style.display = "block";
-    selectedMeetingTime = "07:30";
-    document.getElementById("b-meeting-time").value = "07:30";
-    document.querySelectorAll("#meeting-time-pills .pt-pill").forEach(p => p.classList.toggle("active", p.dataset.time === "07:30"));
+    const isR = selectedTour === "R";
+    selectedMeetingTime = isR ? "08:00" : "07:30";
+    fixedNote.textContent = `미팅 시간: 오전 ${selectedMeetingTime} (고정)`;
+    document.getElementById("pickup-note").textContent = isR ? "픽업/미팅 장소: TGH 그릴하우스, 스테이션 3 (TGH The Grillhouse)" : "픽업/미팅 장소: 메인로드 졸리비 (Jollibee Main Road)";
+    document.getElementById("b-meeting-time").value = selectedMeetingTime;
+    document.querySelectorAll("#meeting-time-pills .pt-pill").forEach(p => p.classList.toggle("active", p.dataset.time === selectedMeetingTime));
   }
 }
 
@@ -422,7 +425,7 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
       addonDates,
       date,
       meetingTime: (!isGroup && (tourType === "R" || tourType === "F" || tourType === "VF")) ? selectedMeetingTime : "",
-      pickup: "Jollibee Main Road",
+      pickup: !isGroup && tourType === "R" ? "TGH The Grillhouse, Station 3" : "Jollibee Main Road",
       people,
       adults: isGroup ? people : adultCount,
       children: isGroup ? 0 : childCount,

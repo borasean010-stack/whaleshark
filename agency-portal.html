@@ -81,15 +81,17 @@
               </div>
               <input type="hidden" id="b-tour" value="R" />
               <p id="ticket-only-note" style="display:none; color:#dc2626; font-size:0.8rem; font-weight:700; margin:8px 0 0;">Entrance fee / Environmental Fee / Transportation 포함</p>
-              <p id="pickup-note" style="color:var(--pt-muted); font-size:0.8rem; margin:8px 0 0;">픽업/미팅 장소: 메인로드 졸리비 (Jollibee Main Road)</p>
+              <p id="pickup-note" style="color:var(--pt-muted); font-size:0.8rem; margin:8px 0 0;">픽업/미팅 장소: TGH 그릴하우스, 스테이션 3 (TGH The Grillhouse)</p>
+              <a id="pickup-tgh" href="https://maps.app.goo.gl/etUbeCRerXFciSaD6" target="_blank" rel="noopener" style="display:block; margin-top:10px;"><img src="/assets/tgh-meeting.webp" alt="TGH The Grillhouse Sportsbar, Station 3" width="1200" height="570" style="display:block; width:100%; max-width:420px; height:auto; border-radius:12px;"></a>
             </div>
             <div class="pt-field" id="meeting-time-field" style="display:none;">
               <label>미팅 시간</label>
               <div class="pt-pill-row" id="meeting-time-pills">
-                <button type="button" class="pt-pill active" data-time="07:30">오전 07:30</button>
+                <button type="button" class="pt-pill" data-time="07:30">오전 07:30</button>
+                <button type="button" class="pt-pill active" data-time="08:00">오전 08:00</button>
               </div>
-              <p id="meeting-fixed-note" style="display:none; color:var(--pt-muted); font-size:0.8rem; margin:8px 0 0;">미팅 시간: 오전 07:30 (고정)</p>
-              <input type="hidden" id="b-meeting-time" value="07:30" />
+              <p id="meeting-fixed-note" style="display:none; color:var(--pt-muted); font-size:0.8rem; margin:8px 0 0;">미팅 시간: 오전 08:00 (고정)</p>
+              <input type="hidden" id="b-meeting-time" value="08:00" />
             </div>
             <div class="pt-field" id="addon-field">
               <label>추가 옵션</label>
@@ -220,6 +222,6 @@
 
 <div id="modal-root"></div>
 
-<script type="module" src="js/agency-portal.js?v=21"></script>
+<script type="module" src="js/agency-portal.js?v=22"></script>
 </body>
 </html>

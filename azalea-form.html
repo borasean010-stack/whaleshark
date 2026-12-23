@@ -22,7 +22,7 @@
 <link rel="canonical" href="https://boracaywhaleshark.com/azalea-form">
 
 <link rel="stylesheet" href="css/style.css"> <!-- for nav -->
-<link rel="stylesheet" href="css/reservation.css?v=1794001200">
+<link rel="stylesheet" href="css/reservation.css?v=1798000000">
 <!-- Flatpickr (Premium Datepicker) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
@@ -183,6 +183,7 @@
             <label for="pickup" data-en="Pick Up Location *" data-ko="픽업 장소 *" data-zh="接送地点 *" data-ja="ピックアップ場所 *" data-ru="Место сбора *">Pick Up Location *</label>
             <select id="pickup" name="pickup" class="input-luxury" required>
               <option value="Jollibee Main Road" selected data-en="Jollibee Main Road" data-ko="메인로드 졸리비" data-zh="乔利比大道" data-ja="ジョリビー・メインロード" data-ru="Jollibee, Main Road">Jollibee Main Road</option>
+              <option value="TGH The Grillhouse, Station 3" hidden data-en="TGH The Grillhouse, Station 3" data-ko="TGH 그릴하우스 (스테이션 3)" data-zh="TGH The Grillhouse（S3）" data-ja="TGH The Grillhouse（ステーション3）" data-ru="TGH The Grillhouse, Station 3">TGH The Grillhouse, Station 3</option>
             </select>
           </div>
 
@@ -203,6 +204,10 @@
 
             <p class="map-caption" id="meeting-point-resort" style="display:none;" data-en="Meeting Point: your resort lobby (VIP private pickup)" data-ko="미팅 장소: 입력하신 리조트 로비 (VIP 전용 차량 픽업)" data-zh="集合地点：您填写的酒店大堂（VIP 专车接送）" data-ja="集合場所：ご入力のリゾートのロビー（VIP専用車でお迎え）" data-ru="Место встречи: лобби вашего отеля (VIP-трансфер)">Meeting Point: your resort lobby (VIP private pickup)</p>
             <p class="map-caption" id="meeting-point-jollibee" data-en="Meeting Point: Jollibee Main Road, Boracay" data-ko="미팅 장소: 메인로드 졸리비, 보라카이" data-zh="集合地点：长滩岛乔利比大道" data-ja="集合場所：ボラカイ ジョリビー・メインロード" data-ru="Место встречи: Jollibee, Main Road, Боракай">Meeting Point: Jollibee Main Road, Boracay</p>
+            <div id="meeting-point-tgh" class="meeting-photo" style="display:none;">
+              <a href="https://maps.app.goo.gl/etUbeCRerXFciSaD6" target="_blank" rel="noopener"><img src="/assets/tgh-meeting.webp" alt="TGH The Grillhouse Sportsbar, Station 3, Boracay" width="1200" height="570" loading="lazy"></a>
+              <p class="map-caption" data-en="Meeting Point: TGH The Grillhouse Sportsbar, Station 3 (next to 7-Eleven)" data-ko="미팅 장소: TGH 그릴하우스 스포츠바, 스테이션 3 (세븐일레븐 옆)" data-zh="集合地点：TGH The Grillhouse Sportsbar，S3（7-Eleven 旁）" data-ja="集合場所：TGH The Grillhouse Sportsbar、ステーション3（セブンイレブン隣）" data-ru="Место встречи: TGH The Grillhouse Sportsbar, Station 3 (рядом с 7-Eleven)">Meeting Point: TGH The Grillhouse Sportsbar, Station 3 (next to 7-Eleven)</p>
+            </div>
             <a id="meeting-map-link" href="https://www.google.com/maps/search/?api=1&query=Jollibee+Boracay+Main+Road+Malay+Aklan+Philippines" target="_blank" rel="noopener" class="map-link-btn" data-en="Open in Google Maps" data-ko="구글맵에서 보기" data-zh="在谷歌地图中查看" data-ja="Googleマップで見る" data-ru="Открыть в Google Картах">Open in Google Maps</a>
           </div>
 
@@ -395,7 +400,7 @@
     const meetingFixedNote = document.getElementById('meeting-fixed-note');
     const meetingSelect = document.getElementById('meetingTime');
 
-    // 패스트트랙·레귤러: 졸리비 집합이라 리조트 칸이 필요 없다 → 숨김
+    // 패스트트랙: 졸리비 07:30 / 레귤러: TGH 그릴하우스(스테이션 3) 08:00 → 리조트 칸이 필요 없다 → 숨김
     // VIP: 리조트로 픽업 가니 리조트 칸이 필수이고, 미팅 장소가 그 리조트가 된다
     const RESORT_LABEL = {
       opt: { en: 'Resort (optional)', ko: '리조트 (선택사항)', zh: '度假村（选填）', ja: 'リゾート（任意）', ru: 'Отель (необязательно)' },
@@ -410,6 +415,14 @@
       const ptJollibee = document.getElementById('meeting-point-jollibee');
       const mapLink = document.getElementById('meeting-map-link');
       const isVF = tour === 'VF';
+      const isR = tour === 'R';
+      const ptTgh = document.getElementById('meeting-point-tgh');
+      const pickupSel = document.getElementById('pickup');
+      if (pickupSel) {
+        const want = isR ? 'TGH The Grillhouse, Station 3' : 'Jollibee Main Road';
+        [...pickupSel.options].forEach((o) => { o.hidden = o.disabled = o.value !== want; });
+        pickupSel.value = want;
+      }
       if (resortGroup) resortGroup.style.display = isVF ? '' : 'none';
       if (resortInput) {
         resortInput.required = isVF;
@@ -423,8 +436,12 @@
       }
       if (pickupGroup) pickupGroup.style.display = isVF ? 'none' : '';
       if (ptResort) ptResort.style.display = isVF ? '' : 'none';
-      if (ptJollibee) ptJollibee.style.display = isVF ? 'none' : '';
-      if (mapLink) mapLink.style.display = isVF ? 'none' : '';
+      if (ptJollibee) ptJollibee.style.display = isVF || isR ? 'none' : '';
+      if (ptTgh) ptTgh.style.display = isR ? '' : 'none';
+      if (mapLink) {
+        mapLink.style.display = isVF ? 'none' : '';
+        mapLink.href = isR ? 'https://maps.app.goo.gl/etUbeCRerXFciSaD6' : 'https://www.google.com/maps/search/?api=1&query=Jollibee+Boracay+Main+Road+Malay+Aklan+Philippines';
+      }
     }
     document.getElementById('pickupResort')?.addEventListener('input', () => { if (typeof updateSummary === 'function') updateSummary(); });
 
@@ -433,14 +450,14 @@
 
       applyMeetingPlace(selectedValue);
       if (selectedValue === 'VF') {
-        // VIP는 전용 차량이라 출발 시간을 고를 수 있다 (07·08·09·10시, 07:30은 패스트트랙·레귤러 전용)
+        // VIP는 전용 차량이라 출발 시간을 고를 수 있다 (07·08·09·10시, 07:30은 패스트트랙 전용)
         meetingTimeGroup.style.display = 'block';
         meetingSelectBlock.style.display = 'block';
         meetingFixedNote.style.display = 'none';
         if (meetingSelect.value === '07:30') meetingSelect.value = '08:00';
       } else if (selectedValue === 'R' || selectedValue === 'F') {
-        // 패스트트랙·레귤러 모두 07:30 출발
-        const fixedTime = '07:30';
+        // 패스트트랙 07:30(졸리비), 레귤러 08:00(TGH 그릴하우스)
+        const fixedTime = selectedValue === 'R' ? '08:00' : '07:30';
         meetingTimeGroup.style.display = 'block';
         meetingSelectBlock.style.display = 'none';
         meetingFixedNote.style.display = 'block';
