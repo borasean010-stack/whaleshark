@@ -50,7 +50,7 @@
       R: { name: 'Regular Tour', tag: 'The essentials',
         inc: ['Entrance, viewing and environmental fees', 'Round-trip shared vehicle', 'Local guide', 'Life vest and fins'],
         info: [['Meeting point', 'TGH The Grillhouse, Station 3<small>Next to 7-Eleven</small>'], ['Meeting time', '08:00 AM'], ['Not included', 'Underwater photos, Fast Track entry']],
-        ttHead: '08:00 &ndash; 12:30 &middot; about 4.5 hours', meet: 'Meet at TGH The Grillhouse, Station 3' },
+        ttHead: '08:00 &ndash; 12:30 &middot; about 4.5 hours', meet: 'Meet at TGH The Grillhouse, Station 3', drop: 'Drop-off at TGH The Grillhouse, Station 3' },
       jHead: '07:30 &ndash; 12:30 &middot; about 5 hours',
       jt: JT('Meet at Jollibee, Main Road', 'Transfer to Libertad', 'Arrive in Libertad', 'Briefing &amp; safety instructions', 'Whale shark watching', 'Quick freshwater rinse', 'Return to Boracay', 'Drop-off at Jollibee, Main Road', 'About 1 hour', 'About 30 minutes'),
       vt: VT('Hotel pickup', 'Private vehicle at your chosen time', 'Transfer to Libertad', 'Arrive in Libertad', 'Briefing &amp; safety instructions', 'Whale shark watching', 'Quick freshwater rinse', 'Return to Boracay', 'Hotel drop-off', 'Private vehicle back to your hotel', 'About 1 hour', 'About 30 minutes')
@@ -73,7 +73,7 @@
       R: { name: '레귤러 투어', tag: '기본 구성',
         inc: ['입장료 · 관람료 · 환경보호세', '왕복 공유 차량', '현지 가이드', '구명조끼 · 오리발 대여'],
         info: [['미팅 장소', 'TGH 그릴하우스, 스테이션 3<small>세븐일레븐 옆</small>'], ['미팅 시간', '08:00 AM'], ['불포함', '수중 촬영, 패스트트랙 입장']],
-        ttHead: '08:00 &ndash; 12:30 &middot; 약 4시간 30분', meet: '스테이션 3 TGH 그릴하우스 미팅' },
+        ttHead: '08:00 &ndash; 12:30 &middot; 약 4시간 30분', meet: '스테이션 3 TGH 그릴하우스 미팅', drop: '스테이션 3 TGH 그릴하우스 도착' },
       jHead: '07:30 &ndash; 12:30 &middot; 약 5시간',
       jt: JT('졸리비 메인로드 미팅', '리베르타드로 이동', '리베르타드 도착', '브리핑 · 안전 교육', '고래상어 관람', '간단한 샤워', '보라카이로 복귀', '졸리비 메인로드 도착', '약 1시간', '약 30분'),
       vt: VT('호텔 픽업', '선택한 시간에 단독 차량', '리베르타드로 이동', '리베르타드 도착', '브리핑 · 안전 교육', '고래상어 관람', '간단한 샤워', '보라카이로 복귀', '호텔 도착', '단독 차량으로 호텔까지', '약 1시간', '약 30분')
@@ -96,7 +96,7 @@
       R: { name: '普通行程', tag: '基础套餐',
         inc: ['门票、观赏费及环保费', '往返拼车', '当地导游', '救生衣和脚蹼'],
         info: [['集合地点', 'TGH The Grillhouse，S3<small>7-Eleven 旁</small>'], ['集合时间', '08:00 AM'], ['不包含', '水下摄影、快速通道入场']],
-        ttHead: '08:00 &ndash; 12:30 &middot; 约 4.5 小时', meet: 'S3 TGH The Grillhouse 集合' },
+        ttHead: '08:00 &ndash; 12:30 &middot; 约 4.5 小时', meet: 'S3 TGH The Grillhouse 集合', drop: '抵达 S3 TGH The Grillhouse' },
       jHead: '07:30 &ndash; 12:30 &middot; 约 5 小时',
       jt: JT('主路 Jollibee 集合', '前往利伯塔德', '抵达利伯塔德', '说明及安全须知', '观赏鲸鲨', '简单冲洗', '返回长滩岛', '抵达主路 Jollibee', '约 1 小时', '约 30 分钟'),
       vt: VT('酒店接人', '在您选择的时间专车接送', '前往利伯塔德', '抵达利伯塔德', '说明及安全须知', '观赏鲸鲨', '简单冲洗', '返回长滩岛', '送回酒店', '专车送回您的酒店', '约 1 小时', '约 30 分钟')
@@ -119,7 +119,7 @@
       R: { name: 'レギュラーツアー', tag: '基本プラン',
         inc: ['入場料・観覧料・環境税', '往復乗合車', '現地ガイド', 'ライフジャケット・フィン'],
         info: [['集合場所', 'TGH The Grillhouse、ステーション3<small>セブンイレブン隣</small>'], ['集合時間', '08:00 AM'], ['含まれないもの', '水中撮影、ファストトラック入場']],
-        ttHead: '08:00 &ndash; 12:30 &middot; 約4時間30分', meet: 'ステーション3 TGH The Grillhouseに集合' },
+        ttHead: '08:00 &ndash; 12:30 &middot; 約4時間30分', meet: 'ステーション3 TGH The Grillhouseに集合', drop: 'ステーション3 TGH The Grillhouse到着' },
       jHead: '07:30 &ndash; 12:30 &middot; 約5時間',
       jt: JT('メインロードのジョリビーに集合', 'リベルタッドへ移動', 'リベルタッド到着', '説明・安全講習', 'ジンベエザメ観賞', '簡単なシャワー', 'ボラカイへ戻る', 'メインロードのジョリビー到着', '約1時間', '約30分'),
       vt: VT('ホテルお迎え', 'ご希望の時間に専用車で', 'リベルタッドへ移動', 'リベルタッド到着', '説明・安全講習', 'ジンベエザメ観賞', '簡単なシャワー', 'ボラカイへ戻る', 'ホテル到着', '専用車でホテルまで', '約1時間', '約30分')
@@ -142,7 +142,7 @@
       R: { name: 'Обычный тур', tag: 'Базовый вариант',
         inc: ['Входные, смотровые и экологические сборы', 'Общий трансфер туда и обратно', 'Местный гид', 'Спасжилет и ласты'],
         info: [['Место встречи', 'TGH The Grillhouse, Station 3<small>Рядом с 7-Eleven</small>'], ['Время встречи', '08:00 AM'], ['Не включено', 'Подводная съёмка, вход Fast Track']],
-        ttHead: '08:00 &ndash; 12:30 &middot; около 4,5 часов', meet: 'Встреча у TGH The Grillhouse, Station 3' },
+        ttHead: '08:00 &ndash; 12:30 &middot; около 4,5 часов', meet: 'Встреча у TGH The Grillhouse, Station 3', drop: 'Высадка у TGH The Grillhouse, Station 3' },
       jHead: '07:30 &ndash; 12:30 &middot; около 5 часов',
       jt: JT('Встреча у Jollibee, Main Road', 'Переезд в Либертад', 'Прибытие в Либертад', 'Брифинг и инструктаж', 'Наблюдение за китовыми акулами', 'Быстрый душ', 'Возвращение на Боракай', 'Высадка у Jollibee, Main Road', 'Около 1 часа', 'Около 30 минут'),
       vt: VT('Забор из отеля', 'Личный транспорт в выбранное время', 'Переезд в Либертад', 'Прибытие в Либертад', 'Брифинг и инструктаж', 'Наблюдение за китовыми акулами', 'Быстрый душ', 'Возвращение на Боракай', 'Возвращение в отель', 'Личный транспорт до вашего отеля', 'Около 1 часа', 'Около 30 минут')
@@ -259,7 +259,7 @@
     if (tgh) tgh.style.display = tour === 'R' ? '' : 'none';
     if (infoList) infoList.innerHTML = [...t.info, ...L.pay].map(([k, v]) => `<div class="info-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
     const T = tour === 'VF' ? { head: L.VF.ttHead, rows: L.vt }
-      : tour === 'R' ? { head: L.R.ttHead, rows: [['08:00 AM', L.R.meet, ''], ...L.jt.slice(1)] }   // 레귤러는 TGH 그릴하우스 08:00
+      : tour === 'R' ? { head: L.R.ttHead, rows: [['08:00 AM', L.R.meet, ''], ...L.jt.slice(1, -1), ['12:30 PM', L.R.drop, '']] }   // 레귤러는 TGH 그릴하우스 08:00 미팅, 해산도 TGH
       : { head: L.jHead, rows: L.jt };
     tt.innerHTML = `<div class="pl-tt-head">${T.head}</div>` +
       T.rows.map(([t, d, n]) => `<div class="pl-tt-row"><span class="t">${t}</span><span class="d">${d}${n ? `<small>${n}</small>` : ''}</span></div>`).join('') +
