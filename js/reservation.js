@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { CLOSED_DATES, isClosedDate } from "./closed-dates.js";
+import { CLOSED_DATES, isClosedDate } from "./closed-dates.js?v=20261228";
 import {
   collection,
   addDoc,
