@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { isClosedDate, isClosedDay, closedDatesFor } from "./closed-dates.js?v=20261230";
+import { isClosedDate, isClosedDay, closedDatesFor, slotTime } from "./closed-dates.js?v=20261229";
 import {
   collection,
   addDoc,
@@ -240,9 +240,24 @@ function applyClosedDates() {
     if (isClosedDate(d, currentTour())) check(d); else document.getElementById("date-closed-note")?.remove();
   }));
 }
+// 그날만 시간이 다른 상품(js/closed-dates.js SLOT_TIMES): 폼이 "Meeting Time: 07:30 AM"을 적을 때마다 그날 시간으로 바꿔 준다
+function applySlotTime() {
+  const note = document.getElementById("meeting-fixed-note"), sel = document.getElementById("meetingTime");
+  if (!note || !sel) return;
+  const fix = () => {
+    const st = slotTime((document.getElementById("date") || {}).value, currentTour());
+    if (!st) return;
+    if (![...sel.options].some(o => o.value === st)) { const o = new Option(st + " AM", st); o.hidden = true; sel.add(o); }
+    const txt = "Meeting Time: " + st + " AM";
+    if (note.textContent !== txt) note.textContent = txt;
+    sel.value = st;
+  };
+  new MutationObserver(fix).observe(note, { childList: true, characterData: true, subtree: true });
+  fix();
+}
 document.addEventListener("DOMContentLoaded", () => {
   // 페이지 자체 스크립트(언어·투어 선택)가 끝난 뒤에 복원해야 덮어쓰이지 않는다
-  setTimeout(() => { prefillFromUrl(); syncVfMinPeople(); restoreAfterFailedPayment(); showInAppBrowserTip(); applyClosedDates(); }, 0);
+  setTimeout(() => { prefillFromUrl(); syncVfMinPeople(); restoreAfterFailedPayment(); showInAppBrowserTip(); applyClosedDates(); applySlotTime(); }, 0);
 });
 
 async function callVoucherEndpoint(payload) {
@@ -297,7 +312,7 @@ function getReservationData() {
     // VIP는 리조트로 픽업 → 미팅 장소 = 리조트. 패스트트랙은 졸리비 집합이라 리조트를 받지 않는다.
     pickup: tourType === "VF" ? ((formData.get("pickupResort") || "").trim() || formData.get("pickup")) : formData.get("pickup"),
     resort: tourType !== "VF" ? "" : (formData.get("pickupResort") || "").trim(),
-    meetingTime: (tourType === "R" || tourType === "F" || tourType === "VF") ? formData.get("meetingTime") : "",
+    meetingTime: (tourType === "R" || tourType === "F" || tourType === "VF") ? (slotTime(formData.get("date"), tourType) || formData.get("meetingTime")) : "",
     nationality,
     ...(hasPax ? { paxForeign: pax.FOREIGN, paxPH: pax.PH } : {}),
     pricePerPerson,

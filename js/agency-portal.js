@@ -1,5 +1,5 @@
 import { db, auth } from "./firebase-config.js";
-import { isClosedDate, isClosedDay } from "./closed-dates.js?v=20261230";
+import { isClosedDate, isClosedDay, slotTime } from "./closed-dates.js?v=20261229";
 import {
   doc,
   getDoc,
@@ -282,7 +282,7 @@ function updateMeetingTime() {
     pillsBlock.style.display = "none";
     fixedNote.style.display = "block";
     const isR = selectedTour === "R";
-    selectedMeetingTime = isR ? "08:00" : "07:30";
+    selectedMeetingTime = slotTime(document.getElementById("b-date").value, selectedTour) || (isR ? "08:00" : "07:30");   // 그날만 다른 시간이 있으면 그 시간
     fixedNote.textContent = `미팅 시간: 오전 ${selectedMeetingTime} (고정)`;
     document.getElementById("pickup-note").textContent = isR ? "픽업/미팅 장소: TGH 그릴하우스, 스테이션 3 (TGH The Grillhouse)" : "픽업/미팅 장소: 메인로드 졸리비 (Jollibee Main Road)";
     document.getElementById("b-meeting-time").value = selectedMeetingTime;
@@ -312,6 +312,7 @@ document.getElementById("tour-pills").addEventListener("click", (e) => {
 
 // 페이지 로드 시 기본 선택값(레귤러)에 맞춰 미팅 시간 필드를 바로 보여줍니다.
 updateMeetingTime();
+document.getElementById("b-date").addEventListener("change", updateMeetingTime);
 
 document.getElementById("group-size-pills").addEventListener("click", (e) => {
   const btn = e.target.closest(".pt-pill");
@@ -430,7 +431,7 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
       addons: [...selectedAddons],
       addonDates,
       date,
-      meetingTime: (!isGroup && (tourType === "R" || tourType === "F" || tourType === "VF")) ? selectedMeetingTime : "",
+      meetingTime: (!isGroup && (tourType === "R" || tourType === "F" || tourType === "VF")) ? (slotTime(date, tourType) || selectedMeetingTime) : "",
       pickup: !isGroup && tourType === "R" ? "TGH The Grillhouse, Station 3" : "Jollibee Main Road",
       people,
       adults: isGroup ? people : adultCount,
