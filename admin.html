@@ -178,7 +178,7 @@
                   <div><span>확정</span><b id="month-cnt-confirmed">-</b></div>
                   <div><span>대기</span><b id="month-cnt-pending">-</b></div>
                   <div><span>취소</span><b id="month-cnt-cancelled">-</b></div>
-                  <div class="sep"><span>Maya 수수료 (3.5%+₱10)</span><b id="month-maya-fee">-</b></div>
+                  <div class="sep"><span>Maya 수수료 + 원천세</span><b id="month-maya-fee">-</b></div>
                   <div class="hl"><span>실수령 (정산완료 기준)</span><b id="month-net-received">-</b></div>
                 </div>
               </div>
@@ -292,13 +292,13 @@
             <div class="settle-cards" id="settle-cards"></div>
             <div style="overflow-x:auto;">
               <table>
-                <thead><tr><th>투어일</th><th>결제일</th><th>예약자</th><th>투어</th><th>인원</th><th>레퍼럴</th><th>결제금액</th><th>Maya 수수료</th><th>실수령</th><th>파트너 정산금</th><th>상태</th></tr></thead>
+                <thead><tr><th>투어일</th><th>결제일</th><th>예약자</th><th>투어</th><th>인원</th><th>레퍼럴</th><th>결제금액</th><th>Maya 수수료·세금</th><th>실수령</th><th>파트너 정산금</th><th>상태</th></tr></thead>
                 <tbody id="settle-tbody"></tbody>
               </table>
             </div>
             <div style="padding:12px 20px;font-size:.75rem;color:var(--admin-text-muted);line-height:1.6;">
-              · Maya 수수료는 카드 요율 3.5% + 건당 ₱10 으로 계산합니다 (GCash·QR 결제는 실제로는 더 적게 나갑니다).<br>
-              · 파트너 정산금: 예보 = 결제금액 − Maya 수수료 − 넷가×인원 (패스트트랙 1인 ₱3,150) / 하바갓·아젤리아 = 판매가 × 10% (카드 수수료 우리 부담) / 고래상어+말룸파티 예약은 리조트(하바갓·아젤리아·펠리즈) 1인 ₱1,200, 예보는 말룸파티 마진 없음. 확정 예약만 해당됩니다.<br>
+              · Maya 수수료는 실제로 떼는 2.8% + 건당 ₱10, 원천세 0.5% 로 계산합니다 (마야 정산 메일 기준, ERP 마야 탭과 같음).<br>
+              · 파트너 정산금: 예보 = 결제금액 − 카드 수수료(3.5% + ₱10) − 넷가×인원 (패스트트랙 1인 ₱3,150) / 하바갓·아젤리아 = 판매가 × 10% (카드 수수료 우리 부담) / 고래상어+말룸파티 예약은 리조트(하바갓·아젤리아·펠리즈) 1인 ₱1,200, 예보는 말룸파티 마진 없음. 확정 예약만 해당됩니다.<br>
               · 취소된 결제 건은 합계에서 빠집니다 — 환불 여부는 Maya 관리자에서 확인하세요.
             </div>
           </div>
@@ -520,6 +520,6 @@
                 <button type="button" id="wsn-off" class="wsn-btn wsn-btn-off" style="display:none;">팝업 끄기</button>
   </div>
 </div>
-<script type="module" src="js/admin.js?v=1794100400"></script>
+<script type="module" src="js/admin.js?v=1798447000"></script>
 </body>
 </html>

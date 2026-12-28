@@ -96,6 +96,14 @@ function mayaFeeOf(d) {
   if (!isMayaPaid(d) || !total) return 0;
   return round2(total * MAYA_FEE_RATE + MAYA_FEE_FIXED);
 }
+// 마야가 실제로 떼는 돈 = 수수료 2.8% + ₱10, 그리고 수수료 뺀 금액의 원천세 0.5% (마야 정산 메일로 확인, ERP 마야 탭과 같은 계산).
+// 정산 탭·대시보드의 실수령에만 쓴다. 파트너 정산금은 약속한 3.5% + ₱10(mayaFeeOf) 그대로.
+function mayaCutOf(d) {
+  const total = Number(d.totalPrice) || 0;
+  if (!isMayaPaid(d) || !total) return 0;
+  const fee = round2(total * 0.028 + 10);
+  return round2(fee + round2((total - fee) * 0.005));
+}
 // 파트너별 넷가 예외 — 보자무싸 레귤러(외국인)는 판매가 ₱3,000 중 우리가 ₱2,820을 받고, 나머지에서 카드 수수료를 뺀 게 보자무싸 정산금 (수수료 보자무싸 부담)
 const PARTNER_NET_OVERRIDES = {
   BOJAMUSSA: { R: { FOREIGN: 2820, PH: 2200 } }, // 필리핀 레귤러(₱2,520)도 보자무싸 몫 ₱320
@@ -882,7 +890,7 @@ function updateDonutChart(confirmedCount, pendingCount, querySnapshot) {
       mConfirmed++;
       mRevenue += Number(s.totalPrice) || 0;
       mPeople += Number(s.people) || 0;
-      mFee += mayaFeeOf(s);
+      mFee += mayaCutOf(s);
     }
     else if (s.status === 'pending') mPending++;
     else if (s.status === 'cancelled') mCancelled++;
@@ -1591,7 +1599,7 @@ async function loadSettlement() {
     const live = rows.filter(r => r.status !== "cancelled");
     const sum = (arr, f) => round2(arr.reduce((s, r) => s + f(r), 0));
     const gross = sum(live, r => Number(r.totalPrice) || 0);
-    const fee = sum(live, mayaFeeOf);
+    const fee = sum(live, mayaCutOf);
     const received = round2(gross - fee);
     const partnerPay = sum(live, r => PAYOUT_PARTNERS.includes(r.referralCode) ? partnerPayoutOf(r) : 0);
     const people = live.reduce((s, r) => s + (Number(r.people) || 0), 0);
@@ -1599,14 +1607,14 @@ async function loadSettlement() {
     cards.innerHTML = `
       <div><div class="k">결제 건수</div><div class="v">${live.length}건 · ${people}명</div></div>
       <div><div class="k">결제 총액</div><div class="v">${fmtPeso2(gross)}</div></div>
-      <div class="fee"><div class="k">Maya 수수료</div><div class="v">− ${fmtPeso2(fee)}</div></div>
+      <div class="fee"><div class="k">Maya 수수료 + 원천세</div><div class="v">− ${fmtPeso2(fee)}</div></div>
       <div class="hl"><div class="k">실수령 (정산완료)</div><div class="v">${fmtPeso2(received)}</div></div>
       <div class="pay"><div class="k">파트너 정산금</div><div class="v">${fmtPeso2(partnerPay)}</div></div>
       <div><div class="k">파트너 지급 후</div><div class="v">${fmtPeso2(round2(received - partnerPay))}</div></div>`;
 
     tbody.innerHTML = rows.length ? rows.map(r => {
       const cancelled = r.status === "cancelled";
-      const f = mayaFeeOf(r);
+      const f = mayaCutOf(r);
       const isNetPartner = PAYOUT_PARTNERS.includes(r.referralCode);
       const payout = isNetPartner ? partnerPayoutOf(r) : 0;
       return `
@@ -1692,10 +1700,13 @@ async function loadReferralCodes() {
       const cancelled = reservations.filter(r => r.status === "cancelled");
       const revenue = confirmed.reduce((sum, r) => sum + (r.totalPrice || 0), 0);
       const commRate = d.commissionRate || 0;
-      const commission = Math.round(revenue * commRate / 100);
+      // 정산 규칙이 있는 파트너는 파트너 화면·정산 탭과 같은 정산금, 나머지는 매출 × 수수료율
+      const hasRule = PAYOUT_PARTNERS.includes(d.code);
+      const payoutSum = (rows) => round2(rows.reduce((s, r) => s + partnerPayoutOf(r), 0));
+      const commission = hasRule ? payoutSum(confirmed) : Math.round(revenue * commRate / 100);
       const unsettled = confirmed.filter(r => !r.refSettled);
       const unsettledRevenue = unsettled.reduce((sum, r) => sum + (r.totalPrice || 0), 0);
-      const unsettledCommission = Math.round(unsettledRevenue * commRate / 100);
+      const unsettledCommission = hasRule ? payoutSum(unsettled) : Math.round(unsettledRevenue * commRate / 100);
 
       const card = document.createElement("div");
       card.style.cssText = "background:var(--admin-bg);border:1px solid var(--admin-border);border-radius:12px;margin-bottom:16px;overflow:hidden;";
@@ -1731,10 +1742,10 @@ async function loadReferralCodes() {
               <div style="font-size:1rem;font-weight:800;color:#0369a1;">₱${revenue.toLocaleString()}</div>
               <div style="font-size:0.72rem;color:#0369a1;">확정 매출</div>
             </div>
-            ${commRate > 0 ? `
+            ${hasRule || commRate > 0 ? `
             <div style="text-align:center;background:#fdf4ff;border-radius:10px;padding:8px 14px;min-width:80px;">
               <div style="font-size:1rem;font-weight:800;color:#7e22ce;">₱${commission.toLocaleString()}</div>
-              <div style="font-size:0.72rem;color:#7e22ce;">수수료 ${commRate}%</div>
+              <div style="font-size:0.72rem;color:#7e22ce;">${hasRule ? "정산금" : `수수료 ${commRate}%`}</div>
             </div>
             ` : ""}
             ${unsettled.length > 0 ? `
