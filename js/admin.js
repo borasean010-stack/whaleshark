@@ -83,9 +83,9 @@ const COMMISSION_SINCE = Date.parse("2026-11-19T11:48:00+08:00") / 1000;
 // 예보는 마진 없음 — 옵션 금액 전액을 넷가로 잡아 정산금이 늘지 않게 한다.
 const MALUMPATI_PRICE = 3600;
 const MALUMPATI_PARTNER_MARGIN = 1200;
-// 투어 정산은 없고 말룸파티 마진만 받는 제휴사
-const ADDON_ONLY_PARTNERS = ["FELIZ"];
-const PAYOUT_PARTNERS = [...NET_PAYOUT_PARTNERS, ...COMMISSION_PARTNERS, ...ADDON_ONLY_PARTNERS];
+// 펠리즈: 손님 10% 할인만, 커미션·정산금 없음 (말룸파티 포함 예약도) — 사장님 2026-12-28
+const DISCOUNT_ONLY_PARTNERS = ["FELIZ"];
+const PAYOUT_PARTNERS = [...NET_PAYOUT_PARTNERS, ...COMMISSION_PARTNERS, ...DISCOUNT_ONLY_PARTNERS];
 const malumpatiPeople = (d) => (d && d.malumpati ? (Number(d.people) || 0) : 0);
 const round2 = (n) => Math.round(n * 100) / 100;
 function isMayaPaid(d) {
@@ -125,8 +125,8 @@ function natLabel(d) {
 // 정산금 계산 근거 (마우스 올리면 보이는 설명)
 function payoutBasis(r) {
   const mp = malumpatiPeople(r);
-  if (mp && (ADDON_ONLY_PARTNERS.includes(r.referralCode) || usesCommission(r))) return `고래상어+말룸파티 ${mp}명 × ₱${MALUMPATI_PARTNER_MARGIN.toLocaleString()}`;
-  if (ADDON_ONLY_PARTNERS.includes(r.referralCode)) return "말룸파티 옵션 없음";
+  if (DISCOUNT_ONLY_PARTNERS.includes(r.referralCode)) return "손님 할인만 (커미션 없음)";
+  if (mp && usesCommission(r)) return `고래상어+말룸파티 ${mp}명 × ₱${MALUMPATI_PARTNER_MARGIN.toLocaleString()}`;
   if (usesCommission(r)) return `판매가 ${fmtPeso2(r.totalPrice)} × 10%`;
   if (mp) return `투어분만 계산 (말룸파티 옵션 ${fmtPeso2(mp * MALUMPATI_PRICE)} 제외, 마진 없음)`;
   return `결제 ${fmtPeso2(r.totalPrice)} − Maya ${fmtPeso2(mayaFeeOf(r))} − 넷가 ${fmtPeso2(netCostOf(r))}`;
@@ -138,11 +138,10 @@ function usesCommission(d) {
   return !(d.refSettled && at && at < COMMISSION_SINCE);
 }
 function partnerPayoutOf(d) {
-  if (d.status !== "confirmed") return 0;
+  if (d.status !== "confirmed" || DISCOUNT_ONLY_PARTNERS.includes(d.referralCode)) return 0;
   const mp = malumpatiPeople(d);
   // 고래상어+말룸파티 예약은 투어 커미션 대신 1인 1,200 PHP가 전체 정산금
-  if (mp && (ADDON_ONLY_PARTNERS.includes(d.referralCode) || usesCommission(d))) return round2(mp * MALUMPATI_PARTNER_MARGIN);
-  if (ADDON_ONLY_PARTNERS.includes(d.referralCode)) return 0;
+  if (mp && usesCommission(d)) return round2(mp * MALUMPATI_PARTNER_MARGIN);
   if (usesCommission(d)) return round2((Number(d.totalPrice) || 0) * COMMISSION_RATE);
   // 예보: 말룸파티 옵션은 마진 없음 — 옵션 금액을 빼고 투어만 있었을 때와 똑같이 계산
   if (mp) {
@@ -1702,9 +1701,10 @@ async function loadReferralCodes() {
       const commRate = d.commissionRate || 0;
       // 정산 규칙이 있는 파트너는 파트너 화면·정산 탭과 같은 정산금, 나머지는 매출 × 수수료율
       const hasRule = PAYOUT_PARTNERS.includes(d.code);
+      const noPay = DISCOUNT_ONLY_PARTNERS.includes(d.code);   // 할인만, 정산할 돈 없음
       const payoutSum = (rows) => round2(rows.reduce((s, r) => s + partnerPayoutOf(r), 0));
       const commission = hasRule ? payoutSum(confirmed) : Math.round(revenue * commRate / 100);
-      const unsettled = confirmed.filter(r => !r.refSettled);
+      const unsettled = noPay ? [] : confirmed.filter(r => !r.refSettled);
       const unsettledRevenue = unsettled.reduce((sum, r) => sum + (r.totalPrice || 0), 0);
       const unsettledCommission = hasRule ? payoutSum(unsettled) : Math.round(unsettledRevenue * commRate / 100);
 
@@ -1742,7 +1742,7 @@ async function loadReferralCodes() {
               <div style="font-size:1rem;font-weight:800;color:#0369a1;">₱${revenue.toLocaleString()}</div>
               <div style="font-size:0.72rem;color:#0369a1;">확정 매출</div>
             </div>
-            ${hasRule || commRate > 0 ? `
+            ${!noPay && (hasRule || commRate > 0) ? `
             <div style="text-align:center;background:#fdf4ff;border-radius:10px;padding:8px 14px;min-width:80px;">
               <div style="font-size:1rem;font-weight:800;color:#7e22ce;">₱${commission.toLocaleString()}</div>
               <div style="font-size:0.72rem;color:#7e22ce;">${hasRule ? "정산금" : `수수료 ${commRate}%`}</div>
@@ -1755,8 +1755,8 @@ async function loadReferralCodes() {
             </div>
             ` : `
             <div style="text-align:center;background:#f0fdf4;border-radius:10px;padding:8px 14px;min-width:72px;border:1px solid #bbf7d0;">
-              <div style="font-size:0.85rem;font-weight:700;color:#15803d;">✓ 정산완료</div>
-              <div style="font-size:0.72rem;color:#15803d;">미정산 없음</div>
+              <div style="font-size:0.85rem;font-weight:700;color:#15803d;">${noPay ? "할인만" : "✓ 정산완료"}</div>
+              <div style="font-size:0.72rem;color:#15803d;">${noPay ? "커미션 없음" : "미정산 없음"}</div>
             </div>
             `}
           </div>
