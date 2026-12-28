@@ -12,19 +12,19 @@
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const lang = document.documentElement.lang || 'en';
-  const locale = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', ja: 'ja-JP', ru: 'ru-RU' }[lang] || lang;
+  // 첫 화면(/)은 i18n.js가 나중에 언어를 바꾸므로, 문구는 쓸 때마다 지금 언어로 고른다
+  const LOCALES = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', ja: 'ja-JP', ru: 'ru-RU' };
+  const curLang = () => { const l = (document.documentElement.lang || 'en').slice(0, 2); return LOCALES[l] ? l : 'en'; };
 
-  const T = {
+  const TEXT = {
     ko: { pick: '날짜를 선택해 주세요.', loading: '여는 중...', none: '해당 날짜의 사진이 아직 없습니다.', error: '불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', prev: '이전 달', next: '다음 달', which: '몇 시 투어였나요? 시간을 누르면 사진이 열려요.', other: '기타' },
     en: { pick: 'Please choose a date.', loading: 'Opening...', none: 'No photos for that date yet.', error: 'Could not load. Please try again shortly.', prev: 'Previous month', next: 'Next month', which: 'What time was your tour? Tap it to open your photos.', other: 'Other' },
     zh: { pick: '请选择日期。', loading: '正在打开...', none: '该日期的内容尚未上传。', error: '无法载入，请稍后再试。', prev: '上个月', next: '下个月', which: '您参加的是几点的行程？点击时间即可打开照片。', other: '其他' },
     ja: { pick: '日付を選択してください。', loading: '開いています...', none: 'その日付のデータはまだありません。', error: '読み込めませんでした。しばらくしてからお試しください。', prev: '前の月', next: '次の月', which: '何時のツアーでしたか？時間を押すと写真が開きます。', other: 'その他' },
     ru: { pick: 'Выберите дату.', loading: 'Открываем...', none: 'Фото за эту дату пока нет.', error: 'Не удалось загрузить. Попробуйте чуть позже.', prev: 'Предыдущий месяц', next: 'Следующий месяц', which: 'Во сколько был ваш тур? Нажмите на время, чтобы открыть фото.', other: 'Другое' }
-  }[lang] || {};
-
-  const monthFmt = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long' });
-  const dowFmt = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  };
+  const T = new Proxy({}, { get: (_, k) => TEXT[curLang()][k] });
+  const fmt = (o) => new Intl.DateTimeFormat(LOCALES[curLang()], o);
 
   const statusEl = document.getElementById('tour-photos-status');
   const dateInput = document.getElementById('tour-photos-date');
@@ -85,6 +85,7 @@
   function weekdayNames() {
     // 2024-01-07은 일요일 — 로케일과 무관하게 일요일 시작으로 7칸을 만든다
     const base = new Date(2024, 0, 7);
+    const dowFmt = fmt({ weekday: 'short' });
     return Array.from({ length: 7 }, (_, i) =>
       dowFmt.format(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)));
   }
@@ -97,7 +98,7 @@
 
     let html = '<div class="cal-head">' +
       `<button type="button" class="cal-nav" data-step="-1" aria-label="${T.prev}">‹</button>` +
-      `<span class="cal-title">${monthFmt.format(first)}</span>` +
+      `<span class="cal-title">${fmt({ year: 'numeric', month: 'long' }).format(first)}</span>` +
       `<button type="button" class="cal-nav" data-step="1" aria-label="${T.next}"` +
       (atCurrentMonth ? ' disabled' : '') + '>›</button>' +
       '</div><div class="cal-grid">';
@@ -198,4 +199,10 @@
   });
 
   render();
+  new MutationObserver(() => {
+    render();
+    say('');
+    const q = timesEl.querySelector('p');
+    if (q) q.textContent = T.which;
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
