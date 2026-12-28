@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { CLOSED_DATES, isClosedDate } from "./closed-dates.js?v=20261228";
+import { isClosedDate, isClosedDay, closedDatesFor } from "./closed-dates.js?v=20261230";
 import {
   collection,
   addDoc,
@@ -27,6 +27,7 @@ const MSG = {
   en: {
     fillFields: "Please fill in all required fields.",
     dateClosed: "Bookings for {d} are closed. Please choose another date.",
+    vipClosed: "VIP Fast Track is fully booked on {d}. Please choose another date or another package.",
     vfMin: "VIP Fast Track can be booked for 2 or more people.",
     payRetry: "Your payment was not completed, so you have not been charged. Your details are saved — please tap Pay Now to try again. If your card keeps failing, try another card or GCash / Maya wallet.",
     inApp: "Tip: if payment fails inside Facebook / Instagram / KakaoTalk, open this page in Chrome or Safari and pay there.",
@@ -35,6 +36,7 @@ const MSG = {
   ko: {
     fillFields: "필수 항목을 모두 입력해주세요.",
     dateClosed: "{d}은 예약이 마감되었습니다. 다른 날짜를 선택해 주세요.",
+    vipClosed: "{d}은 VIP 패스트트랙 예약이 마감되었습니다. 다른 날짜를 고르거나 다른 상품을 선택해 주세요.",
     vfMin: "VIP 패스트트랙은 2인 이상부터 예약 가능합니다.",
     payRetry: "결제가 완료되지 않아 요금은 청구되지 않았습니다. 입력하신 내용은 그대로 남아 있으니 결제하기를 다시 눌러주세요. 카드가 계속 안 되면 다른 카드나 GCash·Maya 지갑으로 결제해 주세요.",
     inApp: "안내: 페이스북·인스타그램·카카오톡 안에서 결제가 안 되면 크롬이나 사파리로 이 페이지를 열어 결제해 주세요.",
@@ -43,6 +45,7 @@ const MSG = {
   zh: {
     fillFields: "请填写所有必填项。",
     dateClosed: "{d} 的预订已截止，请选择其他日期。",
+    vipClosed: "{d} 的VIP快速通道已约满，请选择其他日期或其他套餐。",
     vfMin: "VIP快速通道需2人及以上方可预订。",
     payRetry: "支付未完成，未产生扣款。您填写的信息已保留，请再次点击立即支付。如银行卡多次失败，请换一张卡或使用 GCash / Maya 钱包。",
     inApp: "提示：如在 Facebook / Instagram / KakaoTalk 内无法支付，请用 Chrome 或 Safari 打开本页面再支付。",
@@ -51,6 +54,7 @@ const MSG = {
   ja: {
     fillFields: "必須項目をすべて入力してください。",
     dateClosed: "{d}の予約受付は終了しました。別の日付をお選びください。",
+    vipClosed: "{d} のVIPファストトラックは受付を終了しました。別の日付または別のプランをお選びください。",
     vfMin: "VIPファストトラックは2名様からご予約いただけます。",
     payRetry: "お支払いが完了しなかったため、料金は請求されていません。入力内容は保存されていますので、もう一度「お支払いへ」を押してください。カードが通らない場合は別のカード、または GCash / Maya ウォレットをお試しください。",
     inApp: "ヒント：Facebook・Instagram・KakaoTalk 内で決済できない場合は、Chrome または Safari でこのページを開いてお支払いください。",
@@ -59,6 +63,7 @@ const MSG = {
   ru: {
     fillFields: "Пожалуйста, заполните все обязательные поля.",
     dateClosed: "Бронирование на {d} закрыто. Пожалуйста, выберите другую дату.",
+    vipClosed: "VIP Fast Track на {d} полностью забронирован. Пожалуйста, выберите другую дату или другой пакет.",
     vfMin: "VIP Fast Track можно забронировать от 2 человек.",
     payRetry: "Оплата не завершена, деньги не списаны. Ваши данные сохранены — нажмите «Перейти к оплате» ещё раз. Если карта не проходит, попробуйте другую карту или кошелёк GCash / Maya.",
     inApp: "Совет: если оплата не проходит внутри Facebook / Instagram / KakaoTalk, откройте страницу в Chrome или Safari.",
@@ -203,15 +208,19 @@ function showInAppBrowserTip() {
   row.after(tip);
 }
 // 마감된 날짜(js/closed-dates.js)는 달력에서 못 고르게 하고, 링크·홈 화면에서 그 날짜로 들어오면 비우고 알려준다
-const closedMsg = (t, d) => t.dateClosed.replace("{d}", d);
+// 상품만 마감된 날(예: VIP만 마감)은 그 상품을 골랐을 때만 막는다
+const closedMsg = (t, d, tour) => (!isClosedDay(d) && tour === "VF" ? t.vipClosed : t.dateClosed).replace("{d}", d);
+const currentTour = () => ((document.querySelector('input[name="tourType"]:checked') || document.querySelector('select[name="tourType"], input[type="hidden"][name="tourType"]') || {}).value || "").trim();
 function applyClosedDates() {
   const dateEl = document.getElementById("date");
-  if (!dateEl || !CLOSED_DATES.length) return;
+  if (!dateEl) return;
   const wanted = dateEl.value;
-  if (dateEl._flatpickr) dateEl._flatpickr.set("disable", CLOSED_DATES.slice());
+  const lockCalendar = () => { if (dateEl._flatpickr) dateEl._flatpickr.set("disable", closedDatesFor(currentTour())); };
+  lockCalendar();
   const check = (d) => {
     let note = document.getElementById("date-closed-note");
-    if (!isClosedDate(d)) { if (note && d) note.remove(); return; }
+    const tour = currentTour();
+    if (!isClosedDate(d, tour)) { if (note && d) note.remove(); return; }
     if (dateEl._flatpickr) dateEl._flatpickr.clear(); else dateEl.value = "";
     if (!note) {
       note = document.createElement("p");
@@ -220,10 +229,16 @@ function applyClosedDates() {
       note.style.cssText = "margin:8px 0 0;font-size:.88rem;font-weight:600;color:#dc2626;line-height:1.5;";
       dateEl.parentNode.append(note);
     }
-    note.textContent = closedMsg(MSG[localStorage.getItem("ws_lang") || "ko"] || MSG.en, d);
+    note.textContent = closedMsg(MSG[localStorage.getItem("ws_lang") || "ko"] || MSG.en, d, tour);
   };
-  check(isClosedDate(wanted) ? wanted : new URLSearchParams(location.search).get("date"));
+  check(isClosedDate(wanted, currentTour()) ? wanted : new URLSearchParams(location.search).get("date"));
   dateEl.addEventListener("change", () => check(dateEl.value));
+  // 상품을 바꾸면 달력에서 막을 날짜도 바뀐다. 이미 고른 날짜가 그 상품은 마감이면 비우고 알려준다
+  document.querySelectorAll('[name="tourType"]').forEach(el => el.addEventListener("change", () => {
+    const d = dateEl.value;
+    lockCalendar();
+    if (isClosedDate(d, currentTour())) check(d); else document.getElementById("date-closed-note")?.remove();
+  }));
 }
 document.addEventListener("DOMContentLoaded", () => {
   // 페이지 자체 스크립트(언어·투어 선택)가 끝난 뒤에 복원해야 덮어쓰이지 않는다
@@ -314,8 +329,8 @@ form.addEventListener("submit", async (e) => {
   statusEl.textContent = "";
   statusEl.className = "form-status";
 
-  if (isClosedDate(reservation.date)) {
-    statusEl.textContent = closedMsg(t, reservation.date);
+  if (isClosedDate(reservation.date, reservation.tourType)) {
+    statusEl.textContent = closedMsg(t, reservation.date, reservation.tourType);
     statusEl.classList.add("error");
     return;
   }

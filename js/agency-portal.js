@@ -1,5 +1,5 @@
 import { db, auth } from "./firebase-config.js";
-import { isClosedDate } from "./closed-dates.js?v=20261228";
+import { isClosedDate, isClosedDay } from "./closed-dates.js?v=20261230";
 import {
   doc,
   getDoc,
@@ -415,8 +415,8 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
     return;
   }
   // 단독 호핑(HG)은 고래상어가 아니라서 마감 날짜와 상관없음
-  if (!isGroup && isClosedDate(date)) {
-    msgEl.innerHTML = `<p class="pt-msg error">${date}은 고래상어 예약이 마감되었습니다. 다른 날짜를 선택해 주세요.</p>`;
+  if (!isGroup && isClosedDate(date, tourType)) {
+    msgEl.innerHTML = `<p class="pt-msg error">${date}은 ${isClosedDay(date) ? "고래상어" : TOUR_NAMES[tourType]} 예약이 마감되었습니다. 다른 날짜를 선택해 주세요.</p>`;
     return;
   }
   if (paymentMethod === "deposit" && (!currentAgency || currentAgency.depositBalance < totalPrice)) {
