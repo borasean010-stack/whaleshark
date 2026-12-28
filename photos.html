@@ -318,10 +318,20 @@
       const data = await res.json();
 
       if (!data.ok) throw new Error(data.error || 'failed');
-      if (!data.photos || data.photos.length === 0) { showStatus(t.none, false); return; }
+      const many = (data.folders || []).length > 1 ? data.folders : [];
+      if (!data.folderId && !many.length) { showStatus(t.none, false); return; }
+      document.querySelectorAll('.photo-time').forEach(a => a.remove());
+      openAllEl.style.display = many.length ? 'none' : '';
+      many.forEach(f => {
+        const a = document.createElement('a');
+        a.className = 'photo-time'; a.style.margin = '0 6px 10px';
+        a.href = 'https://drive.google.com/drive/folders/' + f.id; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = f.label || '+';
+        openAllEl.before(a);
+      });
 
       gridEl.innerHTML = '';
-      data.photos.forEach(p => {
+      (data.photos || []).forEach(p => {
         const card = document.createElement('div');
         card.className = 'photo-card';
 
@@ -335,7 +345,7 @@
       });
 
       // total은 새 Apps Script에서만 옵니다. 없으면 안내문을 비워둡니다.
-      noteEl.innerHTML = (data.total && data.total > data.photos.length)
+      noteEl.innerHTML = (data.total && data.total > (data.photos || []).length)
         ? t.previewNote(data.photos.length, data.total)
         : '';
 
