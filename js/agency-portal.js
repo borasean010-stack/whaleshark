@@ -1,5 +1,5 @@
 import { db, auth } from "./firebase-config.js";
-import { isClosedDate, isClosedDay, slotTime } from "./closed-dates.js?v=2026122903";
+import { isClosedDate, isClosedDay, isClosedProduct, slotTime } from "./closed-dates.js?v=2026122904";
 import {
   doc,
   getDoc,
@@ -298,6 +298,8 @@ document.getElementById("meeting-time-pills").addEventListener("click", (e) => {
   document.querySelectorAll("#meeting-time-pills .pt-pill").forEach(p => p.classList.toggle("active", p === btn));
 });
 
+// 상품 전체 마감(js/closed-dates.js CLOSED_PRODUCTS)은 못 누르게
+document.querySelectorAll("#tour-pills .pt-pill").forEach(p => { if (isClosedProduct(p.dataset.tour)) { p.disabled = true; p.style.opacity = ".45"; p.style.cursor = "not-allowed"; p.textContent += " (마감)"; } });
 document.getElementById("tour-pills").addEventListener("click", (e) => {
   const btn = e.target.closest(".pt-pill");
   if (!btn) return;
@@ -416,6 +418,10 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
     return;
   }
   // 단독 호핑(HG)은 고래상어가 아니라서 마감 날짜와 상관없음
+  if (!isGroup && isClosedProduct(tourType)) {
+    msgEl.innerHTML = `<p class="pt-msg error">${TOUR_NAMES[tourType]}은 지금 예약을 받지 않습니다. 레귤러 투어로 예약해 주세요.</p>`;
+    return;
+  }
   if (!isGroup && isClosedDate(date, tourType)) {
     msgEl.innerHTML = `<p class="pt-msg error">${date}은 ${isClosedDay(date) ? "고래상어" : TOUR_NAMES[tourType]} 예약이 마감되었습니다. 다른 날짜를 선택해 주세요.</p>`;
     return;

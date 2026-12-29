@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { isClosedDate, isClosedDay, closedDatesFor, slotTime } from "./closed-dates.js?v=2026122903";
+import { isClosedDate, isClosedDay, isClosedProduct, closedDatesFor, slotTime } from "./closed-dates.js?v=2026122904";
 import {
   collection,
   addDoc,
@@ -25,6 +25,7 @@ const MAYA_CHECKOUT_URL = "https://pg.paymaya.com/checkout/v1/checkouts";
 
 const MSG = {
   en: {
+    onlyRegular: "Only the Regular Tour is open for booking right now. Other packages are closed, so this form is now set to the Regular Tour. Please check the price, meeting place and time before you pay.",
     fillFields: "Please fill in all required fields.",
     dateClosed: "Bookings for {d} are closed. Please choose another date.",
     vipClosed: "VIP Fast Track is fully booked on {d}. Please choose another date or another package.",
@@ -34,6 +35,7 @@ const MSG = {
     mayaError: "Could not start Maya payment. Please try again."
   },
   ko: {
+    onlyRegular: "지금은 레귤러 투어만 예약을 받고 있습니다. 다른 상품은 마감되어 레귤러 투어로 바꿔 드렸습니다. 결제 전에 금액과 미팅 장소·시간을 확인해 주세요.",
     fillFields: "필수 항목을 모두 입력해주세요.",
     dateClosed: "{d}은 예약이 마감되었습니다. 다른 날짜를 선택해 주세요.",
     vipClosed: "{d}은 VIP 패스트트랙 예약이 마감되었습니다. 다른 날짜를 고르거나 다른 상품을 선택해 주세요.",
@@ -43,6 +45,7 @@ const MSG = {
     mayaError: "Maya 결제를 시작하지 못했습니다. 다시 시도해주세요."
   },
   zh: {
+    onlyRegular: "目前仅开放常规（Regular）行程预订，其他套餐已截止，因此已为您切换为常规行程。付款前请确认价格、集合地点和时间。",
     fillFields: "请填写所有必填项。",
     dateClosed: "{d} 的预订已截止，请选择其他日期。",
     vipClosed: "{d} 的VIP快速通道已约满，请选择其他日期或其他套餐。",
@@ -52,6 +55,7 @@ const MSG = {
     mayaError: "无法启动Maya支付，请重试。"
   },
   ja: {
+    onlyRegular: "現在ご予約いただけるのはレギュラーツアーのみです。他のプランは受付を終了したため、レギュラーツアーに切り替えました。お支払い前に料金・集合場所・時間をご確認ください。",
     fillFields: "必須項目をすべて入力してください。",
     dateClosed: "{d}の予約受付は終了しました。別の日付をお選びください。",
     vipClosed: "{d} のVIPファストトラックは受付を終了しました。別の日付または別のプランをお選びください。",
@@ -61,6 +65,7 @@ const MSG = {
     mayaError: "Maya決済を開始できませんでした。再度お試しください。"
   },
   ru: {
+    onlyRegular: "Сейчас доступно бронирование только тура Regular. Остальные пакеты закрыты, поэтому форма переключена на тур Regular. Перед оплатой проверьте цену, место и время встречи.",
     fillFields: "Пожалуйста, заполните все обязательные поля.",
     dateClosed: "Бронирование на {d} закрыто. Пожалуйста, выберите другую дату.",
     vipClosed: "VIP Fast Track на {d} полностью забронирован. Пожалуйста, выберите другую дату или другой пакет.",
@@ -211,6 +216,28 @@ function showInAppBrowserTip() {
 // 상품만 마감된 날(예: VIP만 마감)은 그 상품을 골랐을 때만 막는다
 const closedMsg = (t, d, tour) => (!isClosedDay(d) && tour === "VF" ? t.vipClosed : t.dateClosed).replace("{d}", d);
 const currentTour = () => ((document.querySelector('input[name="tourType"]:checked') || document.querySelector('select[name="tourType"], input[type="hidden"][name="tourType"]') || {}).value || "").trim();
+// 상품 전체 마감(js/closed-dates.js CLOSED_PRODUCTS): 그 상품은 못 고르게 하고, 링크로 그 상품을 열었으면 열려 있는 상품으로 바꾸고 알려준다
+function applyClosedProducts() {
+  const radios = [...document.querySelectorAll('input[type="radio"][name="tourType"]')];
+  if (!radios.some(r => isClosedProduct(r.value))) return;
+  radios.filter(r => isClosedProduct(r.value)).forEach(r => {
+    r.disabled = true;
+    const card = r.closest("label");
+    if (card) { card.style.opacity = ".4"; card.style.pointerEvents = "none"; }
+  });
+  const cur = radios.find(r => r.checked), open = radios.find(r => !isClosedProduct(r.value));
+  if (cur && !isClosedProduct(cur.value)) return;
+  if (open) { open.checked = true; open.dispatchEvent(new Event("change", { bubbles: true })); }
+  if (document.getElementById("only-regular-note")) return;
+  const note = document.createElement("p");
+  note.id = "only-regular-note";
+  note.setAttribute("role", "alert");
+  note.style.cssText = "margin:0 0 16px;padding:14px 16px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:.92rem;line-height:1.55;font-weight:600;";
+  const say = () => { note.textContent = (MSG[localStorage.getItem("ws_lang") || "ko"] || MSG.en).onlyRegular; };
+  say();
+  document.addEventListener("click", () => setTimeout(say, 50));   // 언어를 바꾸면 안내도 그 언어로
+  form.prepend(note);
+}
 function applyClosedDates() {
   const dateEl = document.getElementById("date");
   if (!dateEl) return;
@@ -257,7 +284,7 @@ function applySlotTime() {
 }
 document.addEventListener("DOMContentLoaded", () => {
   // 페이지 자체 스크립트(언어·투어 선택)가 끝난 뒤에 복원해야 덮어쓰이지 않는다
-  setTimeout(() => { prefillFromUrl(); syncVfMinPeople(); restoreAfterFailedPayment(); showInAppBrowserTip(); applyClosedDates(); applySlotTime(); }, 0);
+  setTimeout(() => { applyClosedProducts(); prefillFromUrl(); syncVfMinPeople(); restoreAfterFailedPayment(); applyClosedProducts(); showInAppBrowserTip(); applyClosedDates(); applySlotTime(); }, 0);
 });
 
 async function callVoucherEndpoint(payload) {
