@@ -1,5 +1,5 @@
 import { db, auth } from "./firebase-config.js";
-import { isClosedDate, isClosedDay, slotTime } from "./closed-dates.js?v=2026122902";
+import { isClosedDate, isClosedDay, slotTime } from "./closed-dates.js?v=2026122903";
 import {
   doc,
   getDoc,
