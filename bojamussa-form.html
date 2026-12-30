@@ -185,11 +185,11 @@
 
             <div id="meeting-select-block" style="display:none;">
               <select id="meetingTime" name="meetingTime" class="input-luxury">
-                <option value="07:00" data-en="07:00 AM" data-ko="오전 07:00" data-zh="上午7:00" data-ja="午前7:00" data-ru="07:00">07:00 AM</option>
+                <option value="06:30" data-en="06:30 AM" data-ko="오전 06:30" data-zh="上午6:30" data-ja="午前6:30" data-ru="06:30">06:30 AM</option>
                 <option value="07:30" hidden data-en="07:30 AM" data-ko="오전 07:30" data-zh="上午7:30" data-ja="午前7:30" data-ru="07:30">07:30 AM</option>
-                <option value="08:00" data-en="08:00 AM" data-ko="오전 08:00" data-zh="上午8:00" data-ja="午前8:00" data-ru="08:00">08:00 AM</option>
-                <option value="09:00" data-en="09:00 AM" data-ko="오전 09:00" data-zh="上午9:00" data-ja="午前9:00" data-ru="09:00">09:00 AM</option>
-                <option value="10:00" data-en="10:00 AM" data-ko="오전 10:00" data-zh="上午10:00" data-ja="午前10:00" data-ru="10:00">10:00 AM</option>
+                <option value="08:00" hidden data-en="08:00 AM" data-ko="오전 08:00" data-zh="上午8:00" data-ja="午前8:00" data-ru="08:00">08:00 AM</option>
+                <option value="08:30" selected data-en="08:30 AM" data-ko="오전 08:30" data-zh="上午8:30" data-ja="午前8:30" data-ru="08:30">08:30 AM</option>
+                <option value="10:30" data-en="10:30 AM" data-ko="오전 10:30" data-zh="上午10:30" data-ja="午前10:30" data-ru="10:30">10:30 AM</option>
               </select>
             </div>
 
@@ -392,6 +392,15 @@
     const meetingSelectBlock = document.getElementById('meeting-select-block');
     const meetingFixedNote = document.getElementById('meeting-fixed-note');
     const meetingSelect = document.getElementById('meetingTime');
+    // VIP 출발 시간은 06:30·08:30·10:30 세 개 고정 (사장님 2026-12-30). 07:30·08:00은 패스트트랙·레귤러용이라 VIP일 때는 목록에서 뺀다 (아이폰은 hidden 을 무시하고 보여줌)
+    const VIP_TIMES = ['06:30', '08:30', '10:30'];
+    const fixedTimes = [...meetingSelect.options].filter((o) => o.hidden);
+    function setTimeOptions(vip) {
+      const keep = VIP_TIMES.includes(meetingSelect.value) ? meetingSelect.value : '08:30';
+      [...meetingSelect.options].filter((o) => !VIP_TIMES.includes(o.value)).forEach((o) => o.remove());
+      if (vip) meetingSelect.value = keep;
+      else fixedTimes.forEach((o) => meetingSelect.add(o));
+    }
 
     // 패스트트랙: 졸리비 07:30 / 레귤러: TGH 그릴하우스(스테이션 3) 08:00 → 리조트 칸이 필요 없다 → 숨김
     // VIP: 리조트로 픽업 가니 리조트 칸이 필수이고, 미팅 장소가 그 리조트가 된다
@@ -443,11 +452,11 @@
 
       applyMeetingPlace(selectedValue);
       if (selectedValue === 'VF') {
-        // VIP는 전용 차량이라 출발 시간을 고를 수 있다 (07·08·09·10시, 07:30은 패스트트랙 전용)
+        // VIP는 전용 차량이라 출발 시간을 고를 수 있다 (06:30·08:30·10:30)
         meetingTimeGroup.style.display = 'block';
         meetingSelectBlock.style.display = 'block';
         meetingFixedNote.style.display = 'none';
-        if (meetingSelect.value === '07:30') meetingSelect.value = '08:00';
+        setTimeOptions(true);
       } else if (selectedValue === 'R' || selectedValue === 'F') {
         // 패스트트랙 07:30(졸리비), 레귤러 08:00(TGH 그릴하우스)
         const fixedTime = selectedValue === 'R' ? '08:00' : '07:30';
@@ -455,6 +464,7 @@
         meetingSelectBlock.style.display = 'none';
         meetingFixedNote.style.display = 'block';
         meetingFixedNote.textContent = 'Meeting Time: ' + fixedTime + ' AM';
+        setTimeOptions(false);
         meetingSelect.value = fixedTime;
       } else {
         meetingTimeGroup.style.display = 'none';
