@@ -4,7 +4,7 @@ export const CLOSED_DATES = ["2026-12-26", "2026-12-28", "2026-12-29"];
 // 상품만 마감: 그날 그 상품만 받지 않고 나머지 상품은 그대로 받는다 (VF=VIP 패스트트랙, F=패스트트랙, R=레귤러, T=티켓만)
 export const CLOSED_TOURS = { "2026-12-29": ["VF"], "2026-12-30": ["VF", "F"] };
 // 상품 전체 마감: 날짜와 상관없이 그 상품을 받지 않는다. 다시 열려면 [] 로 비우면 된다 (예: ["VF"] 이면 VIP만 마감)
-export const CLOSED_PRODUCTS = ["F", "VF", "T"];
+export const CLOSED_PRODUCTS = [];
 export const isClosedProduct = (tour) => CLOSED_PRODUCTS.includes(tour);
 // 그날만 미팅 시간이 다른 상품: 원래 시간(패스트트랙 07:30)은 마감하고 여기 적은 시간으로만 받는다. 예약폼·에이전시 포털·바우처에 같이 적용
 export const SLOT_TIMES = { "2026-12-29": { F: "08:30" } };
