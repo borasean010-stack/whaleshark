@@ -1,5 +1,5 @@
 import { db, auth } from "./firebase-config.js";
-import { isClosedDate, isClosedDay, isClosedProduct, slotTime } from "./closed-dates.js?v=2026123001";
+import { isClosedDate, isClosedDay, isClosedProduct, slotTime, slotList, slotLeft, loadSlots, holdSlot, endHold } from "./closed-dates.js?v=2026123002";
 import {
   doc,
   getDoc,
@@ -279,11 +279,16 @@ function updateMeetingTime() {
     return;
   }
   group.style.display = "block";
-  if (selectedTour === "VF") {
+  // ERP 슬롯에서 열려 있는 시간만 버튼으로. 패스트트랙은 열린 시간이 둘 이상일 때만 고르게 한다
+  const slots = selectedTour === "R" ? null : slotList(document.getElementById("b-date").value, selectedTour);
+  const openTimes = slots ? slots.filter(([, n]) => n !== 0).map(([h]) => h) : VIP_TIMES;
+  if (selectedTour === "VF" || (slots && openTimes.length > 1)) {
+    const shown = selectedTour === "VF" ? (slots ? slots.map(([h]) => h) : VIP_TIMES) : openTimes;
+    pillsBlock.innerHTML = shown.map(h => `<button type="button" class="pt-pill" data-time="${h}" ${openTimes.includes(h) ? "" : 'disabled style="opacity:.45;cursor:not-allowed"'}>오전 ${h}${openTimes.includes(h) ? "" : " (마감)"}</button>`).join("");
+    if (!openTimes.includes(selectedMeetingTime)) selectedMeetingTime = openTimes.includes("08:30") && selectedTour === "VF" ? "08:30" : openTimes[0] || shown[0];
     // VIP 출발 시간은 세 개 중에서 고름 (사장님 2026-12-30)
     pillsBlock.style.display = "";
     fixedNote.style.display = "none";
-    if (!VIP_TIMES.includes(selectedMeetingTime)) selectedMeetingTime = "08:30";
     document.getElementById("pickup-note").textContent = "픽업/미팅 장소: 메인로드 졸리비 (Jollibee Main Road)";
     document.getElementById("b-meeting-time").value = selectedMeetingTime;
     document.querySelectorAll("#meeting-time-pills .pt-pill").forEach(p => p.classList.toggle("active", p.dataset.time === selectedMeetingTime));
@@ -324,6 +329,7 @@ document.getElementById("tour-pills").addEventListener("click", (e) => {
 // 페이지 로드 시 기본 선택값(레귤러)에 맞춰 미팅 시간 필드를 바로 보여줍니다.
 updateMeetingTime();
 document.getElementById("b-date").addEventListener("change", updateMeetingTime);
+loadSlots().then(ok => { if (ok) updateMeetingTime(); });
 
 document.getElementById("group-size-pills").addEventListener("click", (e) => {
   const btn = e.target.closest(".pt-pill");
@@ -440,13 +446,24 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
     return;
   }
 
+  const bookTime = (!isGroup && (tourType === "R" || tourType === "F" || tourType === "VF")) ? (slotTime(date, tourType) || selectedMeetingTime) : "";
+  if (!isGroup) {
+    const full = (n) => { msgEl.innerHTML = `<p class="pt-msg error">${date} ${TOUR_NAMES[tourType]} ${bookTime} ${n > 0 ? `자리가 ${n}명분만 남았습니다` : "자리가 모두 찼습니다"}. 다른 시간이나 날짜를 선택해 주세요.</p>`; updateMeetingTime(); };
+    if (slotLeft(date, tourType, bookTime) === 0) { full(0); return; }
+    // 에이전시 예약은 이름이 모두 "업체명 날짜"라 앞 예약과 섞이지 않게 시각을 붙인다. 확인하는 동안 두 번 못 누르게 버튼을 잠근다
+    if (e.submitter) e.submitter.disabled = true;
+    const held = await holdSlot({ date, tour: tourType, time: bookTime, people, name: `${label} ${Date.now()}` });
+    if (e.submitter) e.submitter.disabled = false;
+    if (held.ok === false) { full(held.left || 0); return; }
+  }
+
   try {
     const reservationRef = await addDoc(collection(db, "reservations"), {
       tourType: isGroup ? "HG" : tourType,
       addons: [...selectedAddons],
       addonDates,
       date,
-      meetingTime: (!isGroup && (tourType === "R" || tourType === "F" || tourType === "VF")) ? (slotTime(date, tourType) || selectedMeetingTime) : "",
+      meetingTime: bookTime,
       pickup: !isGroup && tourType === "R" ? "TGH The Grillhouse, Station 3" : "Jollibee Main Road",
       people,
       adults: isGroup ? people : adultCount,
@@ -486,6 +503,8 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
       });
     }
 
+    endHold();
+    loadSlots().then(ok => { if (ok) updateMeetingTime(); });
     msgEl.innerHTML = `<p class="pt-msg success">예약이 ${paymentMethod === "deposit" ? "확정" : "등록(현장결제 예정)"}되었습니다.</p>`;
     e.target.reset();
     selectedAddons.clear();

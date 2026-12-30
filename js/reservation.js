@@ -1,5 +1,5 @@
 import { db } from "./firebase-config.js";
-import { isClosedDate, isClosedDay, isClosedProduct, closedDatesFor, slotTime } from "./closed-dates.js?v=2026123001";
+import { isClosedDate, isClosedDay, isClosedProduct, closedDatesFor, slotTime, slotList, slotLeft, loadSlots, holdSlot } from "./closed-dates.js?v=2026123002";
 import {
   collection,
   addDoc,
@@ -25,6 +25,8 @@ const MAYA_CHECKOUT_URL = "https://pg.paymaya.com/checkout/v1/checkouts";
 
 const MSG = {
   en: {
+    timeFull: "That departure time is fully booked on {d}. Please choose another time or date.",
+    seatsLeft: "Only {n} seats are left at that time on {d}. Please choose another time or date.",
     onlyRegular: "Only the Regular Tour is open for booking right now. Other packages are closed, so this form is now set to the Regular Tour. Please check the price, meeting place and time before you pay.",
     fillFields: "Please fill in all required fields.",
     dateClosed: "Bookings for {d} are closed. Please choose another date.",
@@ -35,6 +37,8 @@ const MSG = {
     mayaError: "Could not start Maya payment. Please try again."
   },
   ko: {
+    timeFull: "{d} 그 시간은 자리가 모두 찼습니다. 다른 시간이나 날짜를 골라 주세요.",
+    seatsLeft: "{d} 그 시간은 {n}자리만 남았습니다. 다른 시간이나 날짜를 골라 주세요.",
     onlyRegular: "지금은 레귤러 투어만 예약을 받고 있습니다. 다른 상품은 마감되어 레귤러 투어로 바꿔 드렸습니다. 결제 전에 금액과 미팅 장소·시간을 확인해 주세요.",
     fillFields: "필수 항목을 모두 입력해주세요.",
     dateClosed: "{d}은 예약이 마감되었습니다. 다른 날짜를 선택해 주세요.",
@@ -45,6 +49,8 @@ const MSG = {
     mayaError: "Maya 결제를 시작하지 못했습니다. 다시 시도해주세요."
   },
   zh: {
+    timeFull: "{d} 该出发时间已约满，请选择其他时间或日期。",
+    seatsLeft: "{d} 该出发时间仅剩 {n} 个名额，请选择其他时间或日期。",
     onlyRegular: "目前仅开放常规（Regular）行程预订，其他套餐已截止，因此已为您切换为常规行程。付款前请确认价格、集合地点和时间。",
     fillFields: "请填写所有必填项。",
     dateClosed: "{d} 的预订已截止，请选择其他日期。",
@@ -55,6 +61,8 @@ const MSG = {
     mayaError: "无法启动Maya支付，请重试。"
   },
   ja: {
+    timeFull: "{d} のその出発時間は満席です。別の時間または日付をお選びください。",
+    seatsLeft: "{d} のその出発時間は残り{n}席です。別の時間または日付をお選びください。",
     onlyRegular: "現在ご予約いただけるのはレギュラーツアーのみです。他のプランは受付を終了したため、レギュラーツアーに切り替えました。お支払い前に料金・集合場所・時間をご確認ください。",
     fillFields: "必須項目をすべて入力してください。",
     dateClosed: "{d}の予約受付は終了しました。別の日付をお選びください。",
@@ -65,6 +73,8 @@ const MSG = {
     mayaError: "Maya決済を開始できませんでした。再度お試しください。"
   },
   ru: {
+    timeFull: "На {d} это время отправления полностью занято. Пожалуйста, выберите другое время или дату.",
+    seatsLeft: "На {d} на это время осталось мест: {n}. Пожалуйста, выберите другое время или дату.",
     onlyRegular: "Сейчас доступно бронирование только тура Regular. Остальные пакеты закрыты, поэтому форма переключена на тур Regular. Перед оплатой проверьте цену, место и время встречи.",
     fillFields: "Пожалуйста, заполните все обязательные поля.",
     dateClosed: "Бронирование на {d} закрыто. Пожалуйста, выберите другую дату.",
@@ -175,6 +185,7 @@ function restoreAfterFailedPayment() {
   try { saved = JSON.parse(localStorage.getItem(RETRY_KEY) || "null"); } catch (_) {}
   const fresh = saved && saved.path === location.pathname && Date.now() - saved.at < 3 * 60 * 60 * 1000;
   if (fresh) {
+    wantTime = saved.values.meetingTime || "";
     Object.entries(saved.values).forEach(([name, val]) => {
       form.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach(el => {
         if (el.type === "radio") el.checked = (el.value === val);
@@ -238,6 +249,7 @@ function applyClosedProducts() {
   document.addEventListener("click", () => setTimeout(say, 50));   // 언어를 바꾸면 안내도 그 언어로
   form.prepend(note);
 }
+let refreshClosed = () => {};
 function applyClosedDates() {
   const dateEl = document.getElementById("date");
   if (!dateEl) return;
@@ -259,6 +271,8 @@ function applyClosedDates() {
     note.textContent = closedMsg(MSG[localStorage.getItem("ws_lang") || "ko"] || MSG.en, d, tour);
   };
   check(isClosedDate(wanted, currentTour()) ? wanted : new URLSearchParams(location.search).get("date"));
+  // 슬롯(ERP)이 도착하면 달력과 이미 고른 날짜를 한 번 더 확인한다
+  refreshClosed = () => { lockCalendar(); if (isClosedDate(dateEl.value, currentTour())) check(dateEl.value); };
   dateEl.addEventListener("change", () => check(dateEl.value));
   // 상품을 바꾸면 달력에서 막을 날짜도 바뀐다. 이미 고른 날짜가 그 상품은 마감이면 비우고 알려준다
   document.querySelectorAll('[name="tourType"]').forEach(el => el.addEventListener("change", () => {
@@ -282,9 +296,49 @@ function applySlotTime() {
   new MutationObserver(fix).observe(note, { childList: true, characterData: true, subtree: true });
   fix();
 }
+// 출발 시간 목록: ERP 슬롯에서 열려 있는 시간만. 패스트트랙은 열린 시간이 둘 이상일 때만 고르게 하고, 하나면 예전처럼 안내 글만 보여준다
+const TIME_FULL = { en: " (fully booked)", ko: " (마감)", zh: "（已满）", ja: "（満席）", ru: " (мест нет)" };
+const timeText = (h) => { const s = h.replace(/^0/, ""); return { en: h + " AM", ko: "오전 " + h, zh: "上午" + s, ja: "午前" + s, ru: h }; };
+let wantTime = "", painting = false;
+function paintTimes() {
+  const sel = document.getElementById("meetingTime"), block = document.getElementById("meeting-select-block"), note = document.getElementById("meeting-fixed-note");
+  const tour = currentTour(), d = (document.getElementById("date") || {}).value || "", list = slotList(d, tour);
+  if (!sel || !block || !note || !list || (tour !== "VF" && tour !== "F") || painting) return;
+  painting = true;
+  const open = list.filter(([, n]) => n !== 0).map(([h]) => h), pick = tour === "VF" || open.length > 1;
+  const shown = tour === "VF" ? list.map(([h]) => h) : open.length ? open : ["07:30"];
+  const lang = typeof currentLang !== "undefined" ? currentLang : (localStorage.getItem("ws_lang") || "en");
+  const now = sel.value;
+  sel.replaceChildren(...shown.map(h => {
+    const o = new Option("", h), full = tour === "VF" && !open.includes(h), L = timeText(h);
+    Object.keys(L).forEach(k => o.setAttribute("data-" + k, L[k] + (full ? TIME_FULL[k] : "")));
+    o.textContent = o.getAttribute("data-" + lang) || o.getAttribute("data-en");
+    o.disabled = full;
+    return o;
+  }));
+  const ok = (h) => shown.includes(h) && (open.includes(h) || !open.length);
+  sel.value = ok(wantTime) ? wantTime : ok(now) ? now : tour === "VF" && ok("08:30") ? "08:30" : open[0] || shown[0];
+  block.style.display = pick ? "block" : "none";
+  note.style.display = pick ? "none" : "block";
+  const txt = "Meeting Time: " + sel.value + " AM";
+  if (!pick && note.textContent !== txt) note.textContent = txt;
+  painting = false;
+}
+function applySlots() {
+  const sel = document.getElementById("meetingTime"), note = document.getElementById("meeting-fixed-note");
+  if (!sel || !note) return;
+  sel.addEventListener("change", (e) => { if (e.isTrusted) wantTime = sel.value; });
+  const soon = () => setTimeout(paintTimes, 0);
+  document.querySelectorAll('[name="tourType"], #date').forEach(el => el.addEventListener("change", soon));
+  new MutationObserver(soon).observe(note, { childList: true });   // 폼이 시간을 다시 적으면 그 뒤에 한 번 더
+  loadSlots().then((ok) => { if (ok) { refreshClosed(); paintTimes(); } });
+  // 오래 열어 둔 화면으로 돌아오면 남은 자리를 새로 읽는다
+  let at = Date.now();
+  document.addEventListener("visibilitychange", () => { if (document.hidden || Date.now() - at < 60000) return; at = Date.now(); loadSlots().then((ok) => { if (ok) { refreshClosed(); paintTimes(); } }); });
+}
 document.addEventListener("DOMContentLoaded", () => {
   // 페이지 자체 스크립트(언어·투어 선택)가 끝난 뒤에 복원해야 덮어쓰이지 않는다
-  setTimeout(() => { applyClosedProducts(); prefillFromUrl(); syncVfMinPeople(); restoreAfterFailedPayment(); applyClosedProducts(); showInAppBrowserTip(); applyClosedDates(); applySlotTime(); }, 0);
+  setTimeout(() => { applyClosedProducts(); prefillFromUrl(); syncVfMinPeople(); restoreAfterFailedPayment(); applyClosedProducts(); showInAppBrowserTip(); applyClosedDates(); applySlotTime(); applySlots(); }, 0);
 });
 
 async function callVoucherEndpoint(payload) {
@@ -339,7 +393,7 @@ function getReservationData() {
     // VIP는 리조트로 픽업 → 미팅 장소 = 리조트. 패스트트랙은 졸리비 집합이라 리조트를 받지 않는다.
     pickup: tourType === "VF" ? ((formData.get("pickupResort") || "").trim() || formData.get("pickup")) : formData.get("pickup"),
     resort: tourType !== "VF" ? "" : (formData.get("pickupResort") || "").trim(),
-    meetingTime: (tourType === "R" || tourType === "F" || tourType === "VF") ? (slotTime(formData.get("date"), tourType) || formData.get("meetingTime")) : "",
+    meetingTime: (tourType === "R" || tourType === "F" || tourType === "VF") ? (slotTime(formData.get("date"), tourType) || formData.get("meetingTime") || "") : "",
     nationality,
     ...(hasPax ? { paxForeign: pax.FOREIGN, paxPH: pax.PH } : {}),
     pricePerPerson,
@@ -387,6 +441,14 @@ form.addEventListener("submit", async (e) => {
     return;
   }
 
+  const slotMsg = (n) => (n > 0 ? t.seatsLeft : t.timeFull).replace("{d}", reservation.date).replace("{n}", n);
+  if (reservation.tourType !== "T" && slotLeft(reservation.date, reservation.tourType, reservation.meetingTime) === 0) {
+    statusEl.textContent = slotMsg(0);
+    statusEl.classList.add("error");
+    paintTimes();
+    return;
+  }
+
   // 예보 폼은 결제 버튼 클래스가 달라 allPayBtns에 잡히지 않는다. 누른 버튼을
   // 따로 잠가야 두 번 눌러 예약이 중복 생성되는 일을 막을 수 있다.
   const clickedBtn = e.submitter;
@@ -397,6 +459,9 @@ form.addEventListener("submit", async (e) => {
   }
 
   try {
+    // 결제하는 동안 다른 손님이 같은 자리를 못 잡게 30분 맡아 둔다. 그새 찼으면 결제로 넘어가지 않는다
+    const held = await holdSlot({ date: reservation.date, tour: reservation.tourType, time: reservation.meetingTime, people: reservation.people, name: reservation.name });
+    if (held.ok === false) { paintTimes(); refreshClosed(); throw new Error(slotMsg(held.left || 0)); }
     reservation.paymentStatus = 'pending';
     reservation.paymentMethod = 'Maya';
     reservation.selectedPaymentMethod = 'card';
