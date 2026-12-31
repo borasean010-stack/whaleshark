@@ -10,6 +10,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const LANG_NAMES = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語', ru: 'Русский' };
   const LANG_PREFIX = { ko: '', en: '/en', zh: '/zh', ja: '/ja', ru: '/ru' };
 
+  // 서버(functions/)는 localStorage를 못 읽으므로 고른 언어를 쿠키에도 적어 둔다
+  function rememberLang(l) {
+    try { document.cookie = STORAGE_KEY + '=' + l + '; path=/; max-age=31536000; SameSite=Lax'; } catch (_) {}
+  }
+
   const path = window.location.pathname;
   let currentLang;
   if (path.startsWith('/en/') || path === '/en') currentLang = 'en';
@@ -17,35 +22,45 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (path.startsWith('/ja/') || path === '/ja') currentLang = 'ja';
   else if (path.startsWith('/ru/') || path === '/ru') currentLang = 'ru';
   else {
-    // Root path (ko URL — index.html, tour detail pages). Many first-time
-    // visitors here are local Filipino staff/customers or foreign tourists
-    // who can't read Korean, while Korean visitors generally read English
-    // too, so default the *displayed* text to English unless the visitor
-    // already chose a language before, or their browser is set to Korean.
-    // The URL/hreflang/JSON-LD still declare this page as Korean — only the
-    // on-page text swap target follows this.
     let saved = null;
     try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-    // 처음 온 일본어·중국어·러시아어 브라우저 손님은 같은 페이지의 해당 언어판으로 보낸다
-    // (번역판이 있는 메인·투어 상세페이지만). 직접 언어를 고른 적이 있으면 그대로 둔다.
-    if ((!saved || saved === 'ja' || saved === 'zh' || saved === 'ru') &&
-        /^\/((f|r|t|vf)-details(\.html)?|index(\.html)?)?$/.test(path)) {
-      const bl = saved || (navigator.language || '').toLowerCase().slice(0, 2);
-      if (bl === 'ja' || bl === 'zh' || bl === 'ru') {
-        window.location.replace('/' + bl + path + window.location.search + window.location.hash);
+    if (/^\/((f|r|t|vf)-details(\.html)?|index(\.html)?)?$/.test(path)) {
+      // 메인·투어 상세의 한국어 주소. 본문이 한국어로 들어 있고 여기서는 영어로 바꾸지 않는다
+      // (구글 로봇은 영어 브라우저라, 바꾸면 한국어 페이지가 영어로 읽힌다).
+      // 처음 온 영어 손님은 서버(functions/)가 /en/ 으로 보낸다. 여기서는 언어를 고른 적이
+      // 있는 손님과 일본어·중국어·러시아어 브라우저만 해당 언어판으로 보낸다.
+      const nav = (navigator.language || '').toLowerCase().slice(0, 2);
+      const go = saved || (['ja', 'zh', 'ru'].includes(nav) ? nav : 'ko');
+      if (['en', 'ja', 'zh', 'ru'].includes(go)) {
+        rememberLang(go);
+        window.location.replace('/' + go + path + window.location.search + window.location.hash);
         return;
       }
-    }
-    if (saved === 'ko' || saved === 'en') {
+      currentLang = 'ko';
+    } else if (saved === 'ko' || saved === 'en') {
       currentLang = saved;
     } else {
       currentLang = (navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en';
     }
   }
 
+  // 예전에 한국어를 골라 둔(쿠키가 없던 때) 손님이 서버에서 /en/ 으로 보내졌으면 한 번만 되돌린다
+  if (currentLang === 'en' && !/^ko/i.test(navigator.language || '') && !/(^|; )ws_lang=/.test(document.cookie)) {
+    let old = null;
+    try { old = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    if (old === 'ko') {
+      rememberLang('ko');
+      if (/(^|; )ws_lang=ko/.test(document.cookie)) {
+        window.location.replace(path.replace(/^\/en\/?/, '/') + window.location.search + window.location.hash);
+        return;
+      }
+    }
+  }
+
   // zh/ja/ru 페이지로 들어온 손님은 공용 예약 페이지도 같은 언어로 열리게 기억해 둔다
   if (currentLang === 'zh' || currentLang === 'ja' || currentLang === 'ru') {
     try { localStorage.setItem(STORAGE_KEY, currentLang); } catch (_) {}
+    rememberLang(currentLang);
   }
 
   currentLabel.textContent = LANG_NAMES[currentLang];
@@ -63,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // success.html still only understands ko/en (falls back to en for zh/ja),
       // but reservation.html now understands all four languages directly.
       localStorage.setItem(STORAGE_KEY, lang);
+      rememberLang(lang);
 
       let bare = path;
       if (currentLang !== 'ko') {
