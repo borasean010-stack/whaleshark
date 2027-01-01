@@ -21,7 +21,7 @@ import {
 // PRICES)가 아니라 별도의 net rate(도매가)입니다 — 2026-08-24 전달받은 값:
 //   Regular: 현지인 2,300 / 외국인 2,600
 //   Fast Track: 현지인 3,000 / 외국인 3,150
-//   VIP 패스트트랙: 국적 구분 없이 5,000 (2026-08-24 확정)
+//   VIP 패스트트랙: 국적 구분 없이 4,450, 4인 이상 3,650 (사장님 넷가 표 2027-01-01)
 // 호핑투어/랜드투어는 "티켓 + 추가상품" 번들입니다 — 이 두 상품을 사면 티켓
 // 가격 자체가 할인돼서 현지인 1,500 / 외국인 1,800으로 내려가고, 거기에
 // 추가상품 금액(호핑 1,500 / 랜드 500, 국적 구분 없음)이 더해집니다.
@@ -42,7 +42,7 @@ const PUBLISHED_PRICES = {
 const BUNDLE_TICKET_PRICE = { PH: 1500, FOREIGN: 1800 };
 const ADDON_PRICE = { H: 1500, L: 500 };
 const NET_PRICES = {
-  VF: { PH: 5000, FOREIGN: 5000 },
+  VF: { PH: 4450, FOREIGN: 4450 },
   F: { PH: 3000, FOREIGN: 3150 },
   R: { PH: 2300, FOREIGN: 2600 },
   T: { PH: 1620, FOREIGN: 1920 },
@@ -180,10 +180,11 @@ function listenAgency() {
 // 티켓 자체가 번들 할인가(BUNDLE_TICKET_PRICE)로 바뀌고 거기에 체크된
 // 추가상품 금액이 더해집니다. 다른 투어(VIP/패스트트랙/레귤러)에 추가상품을
 // 붙이면 그 투어의 정가 위에 추가상품 금액만 그대로 더해집니다.
+const netRate = (tour, tier) => (tour === "VF" && adultCount + childCount >= 4 ? 3650 : NET_PRICES[tour]?.[tier] || 0); // VIP 4인 이상 1인 3,650
 function pricePerPersonFor(tour, addons, nationality) {
   const tier = priceTierFor(nationality);
   const hasAddon = addons.size > 0;
-  const base = (tour === "T" && hasAddon) ? BUNDLE_TICKET_PRICE[tier] : (NET_PRICES[tour]?.[tier] || 0);
+  const base = (tour === "T" && hasAddon) ? BUNDLE_TICKET_PRICE[tier] : netRate(tour, tier);
   let addonSum = 0;
   addons.forEach(a => { addonSum += ADDON_PRICE[a] || 0; });
   return base + addonSum;
@@ -206,7 +207,7 @@ function renderBreakdown() {
   const tier = priceTierFor(selectedNationality);
   const hasAddon = perAddons.size > 0;
   const isBundledTicket = selectedTour === "T" && hasAddon;
-  const netBase = isBundledTicket ? BUNDLE_TICKET_PRICE[tier] : (NET_PRICES[selectedTour]?.[tier] || 0);
+  const netBase = isBundledTicket ? BUNDLE_TICKET_PRICE[tier] : netRate(selectedTour, tier);
   const publishedBase = isBundledTicket ? PUBLISHED_PRICES.T[tier] : (PUBLISHED_PRICES[selectedTour]?.[tier] || 0);
 
   const rows = [];

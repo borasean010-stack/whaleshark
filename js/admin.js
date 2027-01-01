@@ -67,7 +67,7 @@ const MAYA_FEE_RATE = 0.035;
 const MAYA_FEE_FIXED = 10;
 // 1인 넷가 — 에이전시 포털 NET_PRICES 와 같은 표 (패스트트랙 외국인 ₱3,150)
 const SETTLE_NET_PRICES = {
-  VF: { PH: 5000, FOREIGN: 5000 },
+  VF: { PH: 4450, FOREIGN: 4450 }, // 4인 이상은 1인 3,650 (netCostOf) — 사장님 넷가 표 2027-01-01
   F:  { PH: 3000, FOREIGN: 3150 },
   R:  { PH: 2300, FOREIGN: 2600 },
   T:  { PH: 1620, FOREIGN: 1920 },
@@ -110,7 +110,12 @@ function mayaCutOf(d) {
 const PARTNER_NET_OVERRIDES = {
   BOJAMUSSA: { R: { FOREIGN: 2820, PH: 2200 } }, // 필리핀 레귤러(₱2,520)도 보자무싸 몫 ₱320
 };
+const VIP_NET_SINCE = Date.parse("2027-01-01T18:00:00+08:00") / 1000; // 이보다 전에 정산 끝난 VIP 는 옛 넷가(5,000) 그대로
 function netCostOf(d) {
+  if (d.tourType === "VF") {
+    const n = Number(d.people) || 0, at = d.refSettled && d.refSettledAt && d.refSettledAt.seconds;
+    return (at && at < VIP_NET_SINCE ? 5000 : n >= 4 ? 3650 : 4450) * n;
+  }
   const base = SETTLE_NET_PRICES[d.tourType];
   const over = ((PARTNER_NET_OVERRIDES[d.referralCode] || {})[d.tourType]) || {};
   const t = base && { ...base, ...over };
