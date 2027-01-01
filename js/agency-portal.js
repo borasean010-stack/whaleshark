@@ -68,7 +68,7 @@ let currentUid = null;
 let currentAgency = null;
 let selectedTour = "R";
 let selectedMeetingTime = "08:00";
-const VIP_TIMES = ["06:30", "08:30", "10:30"];
+const VIP_TIMES = ["06:30", "08:30"];
 let selectedAddons = new Set();
 let selectedNationality = "PH";
 let selectedPay = "deposit";
@@ -286,7 +286,7 @@ function updateMeetingTime() {
     const shown = selectedTour === "VF" ? (slots ? slots.map(([h]) => h) : VIP_TIMES) : openTimes;
     pillsBlock.innerHTML = shown.map(h => `<button type="button" class="pt-pill" data-time="${h}" ${openTimes.includes(h) ? "" : 'disabled style="opacity:.45;cursor:not-allowed"'}>오전 ${h}${openTimes.includes(h) ? "" : " (마감)"}</button>`).join("");
     if (!openTimes.includes(selectedMeetingTime)) selectedMeetingTime = openTimes.includes("08:30") && selectedTour === "VF" ? "08:30" : openTimes[0] || shown[0];
-    // VIP 출발 시간은 세 개 중에서 고름 (사장님 2026-12-30)
+    // VIP 출발 시간은 두 개 중에서 고름 (사장님 2027-01-01)
     pillsBlock.style.display = "";
     fixedNote.style.display = "none";
     document.getElementById("pickup-note").textContent = "픽업/미팅 장소: 메인로드 졸리비 (Jollibee Main Road)";
