@@ -53,8 +53,8 @@
         info: [['Meeting point', 'TGH The Grillhouse, Station 3<small>Next to 7-Eleven</small>'], ['Meeting time', '08:00 AM'], ['Not included', 'Underwater photos, Fast Track entry']],
         ttHead: '08:00 &ndash; 12:30 &middot; about 4.5 hours', meet: 'Meet at TGH The Grillhouse, Station 3', drop: 'Drop-off at TGH The Grillhouse, Station 3' },
       jHead: 'Depart 7:30 or 9:00 AM &middot; about 5 hours', jLate: 'The times above are for the 7:30 AM departure. The 9:00 AM departure runs 1 hour 30 minutes later.',
-      jt: JT('Meet at Jollibee, Main Road', 'Transfer to Libertad', 'Arrive in Libertad', 'Briefing &amp; safety instructions', 'Whale shark watching', 'Quick freshwater rinse', 'Return to Boracay', 'Drop-off at Jollibee, Main Road', 'About 1 hour', 'About 30 minutes'),
-      vt: VT('Hotel pickup', 'Private vehicle at your chosen time', 'Transfer to Libertad', 'Arrive in Libertad', 'Briefing &amp; safety instructions', 'Whale shark watching', 'Quick freshwater rinse', 'Return to Boracay', 'Hotel drop-off', 'Private vehicle back to your hotel', 'About 1 hour', 'About 30 minutes')
+      jt: JT('Meet at Jollibee, Main Road', 'Transfer to Libertad', 'Arrive in Libertad', 'Briefing &amp; safety instructions', 'Whale shark watching', 'Quick freshwater rinse', 'Return to Boracay', 'Drop-off at Jollibee, Main Road', 'About 1 hour', 'About 20–30 minutes, may vary with conditions that day'),
+      vt: VT('Hotel pickup', 'Private vehicle at your chosen time', 'Transfer to Libertad', 'Arrive in Libertad', 'Briefing &amp; safety instructions', 'Whale shark watching', 'Quick freshwater rinse', 'Return to Boracay', 'Hotel drop-off', 'Private vehicle back to your hotel', 'About 1 hour', 'About 20–30 minutes, may vary with conditions that day')
     },
     ko: {
       note: '할인은 자동으로 적용돼요 &mdash; 따로 입력할 필요 없어요.',
@@ -76,8 +76,8 @@
         info: [['미팅 장소', 'TGH 그릴하우스, 스테이션 3<small>세븐일레븐 옆</small>'], ['미팅 시간', '08:00 AM'], ['불포함', '수중 촬영, 패스트트랙 입장']],
         ttHead: '08:00 &ndash; 12:30 &middot; 약 4시간 30분', meet: '스테이션 3 TGH 그릴하우스 미팅', drop: '스테이션 3 TGH 그릴하우스 도착' },
       jHead: '오전 7:30·9:00 중 선택 &middot; 약 5시간', jLate: '위 시간표는 7:30 출발 기준이에요. 9:00 출발은 1시간 30분씩 늦춰집니다.',
-      jt: JT('졸리비 메인로드 미팅', '리베르타드로 이동', '리베르타드 도착', '브리핑 · 안전 교육', '고래상어 관람', '간단한 샤워', '보라카이로 복귀', '졸리비 메인로드 도착', '약 1시간', '약 30분'),
-      vt: VT('호텔 픽업', '선택한 시간에 단독 차량', '리베르타드로 이동', '리베르타드 도착', '브리핑 · 안전 교육', '고래상어 관람', '간단한 샤워', '보라카이로 복귀', '호텔 도착', '단독 차량으로 호텔까지', '약 1시간', '약 30분')
+      jt: JT('졸리비 메인로드 미팅', '리베르타드로 이동', '리베르타드 도착', '브리핑 · 안전 교육', '고래상어 관람', '간단한 샤워', '보라카이로 복귀', '졸리비 메인로드 도착', '약 1시간', '약 20분 ~ 약 30분 · 당일 현장 상황에 따라 달라질 수 있어요'),
+      vt: VT('호텔 픽업', '선택한 시간에 단독 차량', '리베르타드로 이동', '리베르타드 도착', '브리핑 · 안전 교육', '고래상어 관람', '간단한 샤워', '보라카이로 복귀', '호텔 도착', '단독 차량으로 호텔까지', '약 1시간', '약 20분 ~ 약 30분 · 당일 현장 상황에 따라 달라질 수 있어요')
     },
     zh: {
       note: '折扣自动生效 &mdash; 无需输入任何代码。',
@@ -99,8 +99,8 @@
         info: [['集合地点', 'TGH The Grillhouse，S3<small>7-Eleven 旁</small>'], ['集合时间', '08:00 AM'], ['不包含', '水下摄影、快速通道入场']],
         ttHead: '08:00 &ndash; 12:30 &middot; 约 4.5 小时', meet: 'S3 TGH The Grillhouse 集合', drop: '抵达 S3 TGH The Grillhouse' },
       jHead: '上午 7:30 或 9:00 出发 &middot; 约 5 小时', jLate: '以上为7:30出发的时间表，9:00出发则顺延1小时30分钟。',
-      jt: JT('主路 Jollibee 集合', '前往利伯塔德', '抵达利伯塔德', '说明及安全须知', '观赏鲸鲨', '简单冲洗', '返回长滩岛', '抵达主路 Jollibee', '约 1 小时', '约 30 分钟'),
-      vt: VT('酒店接人', '在您选择的时间专车接送', '前往利伯塔德', '抵达利伯塔德', '说明及安全须知', '观赏鲸鲨', '简单冲洗', '返回长滩岛', '送回酒店', '专车送回您的酒店', '约 1 小时', '约 30 分钟')
+      jt: JT('主路 Jollibee 集合', '前往利伯塔德', '抵达利伯塔德', '说明及安全须知', '观赏鲸鲨', '简单冲洗', '返回长滩岛', '抵达主路 Jollibee', '约 1 小时', '约20–30分钟，视当天现场情况而定'),
+      vt: VT('酒店接人', '在您选择的时间专车接送', '前往利伯塔德', '抵达利伯塔德', '说明及安全须知', '观赏鲸鲨', '简单冲洗', '返回长滩岛', '送回酒店', '专车送回您的酒店', '约 1 小时', '约20–30分钟，视当天现场情况而定')
     },
     ja: {
       note: '割引は自動で適用されます &mdash; 入力は不要です。',
@@ -122,8 +122,8 @@
         info: [['集合場所', 'TGH The Grillhouse、ステーション3<small>セブンイレブン隣</small>'], ['集合時間', '08:00 AM'], ['含まれないもの', '水中撮影、ファストトラック入場']],
         ttHead: '08:00 &ndash; 12:30 &middot; 約4時間30分', meet: 'ステーション3 TGH The Grillhouseに集合', drop: 'ステーション3 TGH The Grillhouse到着' },
       jHead: '午前7:30・9:00から選択 &middot; 約5時間', jLate: '上記は7:30出発の場合です。9:00出発は1時間30分ずつ遅くなります。',
-      jt: JT('メインロードのジョリビーに集合', 'リベルタッドへ移動', 'リベルタッド到着', '説明・安全講習', 'ジンベエザメ観賞', '簡単なシャワー', 'ボラカイへ戻る', 'メインロードのジョリビー到着', '約1時間', '約30分'),
-      vt: VT('ホテルお迎え', 'ご希望の時間に専用車で', 'リベルタッドへ移動', 'リベルタッド到着', '説明・安全講習', 'ジンベエザメ観賞', '簡単なシャワー', 'ボラカイへ戻る', 'ホテル到着', '専用車でホテルまで', '約1時間', '約30分')
+      jt: JT('メインロードのジョリビーに集合', 'リベルタッドへ移動', 'リベルタッド到着', '説明・安全講習', 'ジンベエザメ観賞', '簡単なシャワー', 'ボラカイへ戻る', 'メインロードのジョリビー到着', '約1時間', '約20〜30分・当日の状況により変わることがあります'),
+      vt: VT('ホテルお迎え', 'ご希望の時間に専用車で', 'リベルタッドへ移動', 'リベルタッド到着', '説明・安全講習', 'ジンベエザメ観賞', '簡単なシャワー', 'ボラカイへ戻る', 'ホテル到着', '専用車でホテルまで', '約1時間', '約20〜30分・当日の状況により変わることがあります')
     },
     ru: {
       note: 'Скидка применяется автоматически &mdash; ничего вводить не нужно.',
@@ -145,8 +145,8 @@
         info: [['Место встречи', 'TGH The Grillhouse, Station 3<small>Рядом с 7-Eleven</small>'], ['Время встречи', '08:00 AM'], ['Не включено', 'Подводная съёмка, вход Fast Track']],
         ttHead: '08:00 &ndash; 12:30 &middot; около 4,5 часов', meet: 'Встреча у TGH The Grillhouse, Station 3', drop: 'Высадка у TGH The Grillhouse, Station 3' },
       jHead: 'Отправление в 7:30 или 9:00 &middot; около 5 часов', jLate: 'Время указано для отправления в 7:30. При отправлении в 9:00 всё на 1 час 30 минут позже.',
-      jt: JT('Встреча у Jollibee, Main Road', 'Переезд в Либертад', 'Прибытие в Либертад', 'Брифинг и инструктаж', 'Наблюдение за китовыми акулами', 'Быстрый душ', 'Возвращение на Боракай', 'Высадка у Jollibee, Main Road', 'Около 1 часа', 'Около 30 минут'),
-      vt: VT('Забор из отеля', 'Личный транспорт в выбранное время', 'Переезд в Либертад', 'Прибытие в Либертад', 'Брифинг и инструктаж', 'Наблюдение за китовыми акулами', 'Быстрый душ', 'Возвращение на Боракай', 'Возвращение в отель', 'Личный транспорт до вашего отеля', 'Около 1 часа', 'Около 30 минут')
+      jt: JT('Встреча у Jollibee, Main Road', 'Переезд в Либертад', 'Прибытие в Либертад', 'Брифинг и инструктаж', 'Наблюдение за китовыми акулами', 'Быстрый душ', 'Возвращение на Боракай', 'Высадка у Jollibee, Main Road', 'Около 1 часа', 'Около 20–30 минут, зависит от условий в этот день'),
+      vt: VT('Забор из отеля', 'Личный транспорт в выбранное время', 'Переезд в Либертад', 'Прибытие в Либертад', 'Брифинг и инструктаж', 'Наблюдение за китовыми акулами', 'Быстрый душ', 'Возвращение на Боракай', 'Возвращение в отель', 'Личный транспорт до вашего отеля', 'Около 1 часа', 'Около 20–30 минут, зависит от условий в этот день')
     }
   };
   const L = I18N[LANG];
