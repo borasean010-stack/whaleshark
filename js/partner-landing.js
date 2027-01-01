@@ -14,6 +14,7 @@
     PH:      { VF: 5820, F: 3300, R: 2520, T: 1620 },
     FOREIGN: { VF: 5820, F: 3600, R: 2820, T: 1920 }
   };
+  const CHILD = { VF: [4820, 4820], F: [3000, 2700] };   // 소인(만 3~5세) [외국인, 필리핀인] — 예약폼 CHILD_PRICES 와 같아야 함
   // 언어 — 메인 사이트·예약폼과 같은 방식: 고른 언어(ws_lang)가 있으면 그것, 없으면 폰 언어
   const LANGS = ['ko', 'en', 'zh', 'ja', 'ru'];
   let LANG = null;
@@ -37,7 +38,7 @@
       h1: 'Whale Shark', sub: 'Swim with whale sharks in Libertad, Antique.<br>No feeding, no cages &mdash; wild encounters only.',
       per: 'Per person', off: (n) => `10% off for ${n} guests`, incH: 'What&rsquo;s included', infoH: 'Tour information', ttH: 'Timetable', cta: 'Book Now',
       choose: 'Choose your tour', filipino: 'Filipino', perUnit: '/ person', best: 'BEST',
-      phNote: (p) => `Filipino guests: &#8369;${p} / person &middot; mixed groups welcome`, same: 'Same price for all guests',
+      phNote: (p) => `Filipino guests: &#8369;${p} / person &middot; mixed groups welcome`, same: 'Same price for all guests', kid: (f, p) => `Children ages 3&ndash;5: &#8369;${f}${p !== f ? ` (Filipino &#8369;${p})` : ''}`,
       ttNote: 'Times may vary with sea and weather conditions.',
       pay: [['Payment', 'Online (Card &middot; GCash &middot; Maya &middot; QR Ph)'], ['Confirmation', 'E-voucher emailed right after payment']],
       VF: { name: 'VIP Fast Track', tag: 'Private vehicle · Photographer',
@@ -60,7 +61,7 @@
       h1: '고래상어', sub: '안티케 리베르타드에서 고래상어와 함께 수영하세요.<br>먹이 주기·가두리 없는 야생 그대로의 만남.',
       per: '1인 요금', off: (n) => `${n} 투숙객 10% 할인`, incH: '포함 사항', infoH: '투어 정보', ttH: '타임테이블', cta: '예약하기',
       choose: '투어 선택', filipino: '필리핀인', perUnit: '/ 1인', best: 'BEST',
-      phNote: (p) => `필리핀인 손님: 1인 &#8369;${p} &middot; 외국인과 함께 예약 가능`, same: '모든 손님 같은 요금',
+      phNote: (p) => `필리핀인 손님: 1인 &#8369;${p} &middot; 외국인과 함께 예약 가능`, same: '모든 손님 같은 요금', kid: (f, p) => `소인 (만 3~5세): &#8369;${f}${p !== f ? ` (필리핀인 &#8369;${p})` : ''}`,
       ttNote: '바다·기상 상황에 따라 시간이 달라질 수 있습니다.',
       pay: [['결제 방식', '온라인 결제 (카드 &middot; GCash &middot; Maya &middot; QR Ph)'], ['예약 확정', '결제 즉시 이메일로 바우처 발송']],
       VF: { name: 'VIP 패스트트랙', tag: '단독 차량 · 전문 촬영',
@@ -83,7 +84,7 @@
       h1: '鲸鲨', sub: '在安蒂克省利伯塔德与鲸鲨同游。<br>不投喂、无围栏 &mdash; 纯野生相遇。',
       per: '每人价格', off: (n) => `${n} 住客享 9 折`, incH: '费用包含', infoH: '行程信息', ttH: '时间安排', cta: '立即预订',
       choose: '选择行程', filipino: '菲律宾人', perUnit: '/ 人', best: '热门',
-      phNote: (p) => `菲律宾籍客人：每人 &#8369;${p} &middot; 可与外国人同单预订`, same: '所有客人同价',
+      phNote: (p) => `菲律宾籍客人：每人 &#8369;${p} &middot; 可与外国人同单预订`, same: '所有客人同价', kid: (f, p) => `儿童（3&ndash;5岁）：&#8369;${f}${p !== f ? `（菲律宾籍 &#8369;${p}）` : ''}`,
       ttNote: '时间可能因海况和天气而变化。',
       pay: [['付款方式', '在线支付（银行卡 &middot; GCash &middot; Maya &middot; QR Ph）'], ['预订确认', '付款后立即通过邮件发送电子凭证']],
       VF: { name: 'VIP 快速通道', tag: '专车 · 专业摄影',
@@ -106,7 +107,7 @@
       h1: 'ジンベエザメ', sub: 'アンティーケ州リベルタッドでジンベエザメと泳ごう。<br>餌付けなし・囲いなし &mdash; 野生そのままの出会い。',
       per: 'お一人様料金', off: (n) => `${n} ご宿泊の方 10% オフ`, incH: '料金に含まれるもの', infoH: 'ツアー情報', ttH: 'タイムテーブル', cta: '予約する',
       choose: 'ツアーを選択', filipino: 'フィリピン人', perUnit: '/ 名', best: '人気',
-      phNote: (p) => `フィリピン国籍のお客様：お一人様 &#8369;${p} &middot; 外国人と一緒に予約可`, same: '全員同一料金',
+      phNote: (p) => `フィリピン国籍のお客様：お一人様 &#8369;${p} &middot; 外国人と一緒に予約可`, same: '全員同一料金', kid: (f, p) => `お子様（3〜5歳）：&#8369;${f}${p !== f ? `（フィリピン国籍 &#8369;${p}）` : ''}`,
       ttNote: '海況や天候により時間が変わる場合があります。',
       pay: [['お支払い', 'オンライン決済（カード &middot; GCash &middot; Maya &middot; QR Ph）'], ['予約確定', 'お支払い後すぐにEバウチャーをメール送信']],
       VF: { name: 'VIP ファストトラック', tag: '専用車 · 専属カメラマン',
@@ -129,7 +130,7 @@
       h1: 'Китовые акулы', sub: 'Плавание с китовыми акулами в Либертаде (Антике).<br>Без кормления и клеток &mdash; только дикая природа.',
       per: 'Цена за человека', off: (n) => `Гостям ${n} скидка 10%`, incH: 'Что включено', infoH: 'Информация о туре', ttH: 'Расписание', cta: 'Забронировать',
       choose: 'Выберите тур', filipino: 'Филиппинцы', perUnit: '/ чел.', best: 'ХИТ',
-      phNote: (p) => `Для граждан Филиппин: &#8369;${p} / чел. &middot; смешанные группы — можно`, same: 'Одна цена для всех',
+      phNote: (p) => `Для граждан Филиппин: &#8369;${p} / чел. &middot; смешанные группы — можно`, same: 'Одна цена для всех', kid: (f, p) => `Дети 3&ndash;5 лет: &#8369;${f}${p !== f ? ` (граждане Филиппин &#8369;${p})` : ''}`,
       ttNote: 'Время может меняться в зависимости от моря и погоды.',
       pay: [['Оплата', 'Онлайн (карта &middot; GCash &middot; Maya &middot; QR Ph)'], ['Подтверждение', 'Электронный ваучер на почту сразу после оплаты']],
       VF: { name: 'VIP Fast Track', tag: 'Личный транспорт · Фотограф',
@@ -254,7 +255,7 @@
         (PRICES.PH[k] !== PRICES.FOREIGN[k] ? `<small>${L.filipino} ₱${fmt(sale(PRICES.PH[k]))}</small>` : '');
     });
     priceBlock.querySelector('.num').innerHTML = (RATE ? `<s>&#8369;${fmt(base)}</s>` : '') + `<sup>&#8369;</sup>${fmt(sale(base))}<sub>${L.perUnit}</sub>`;
-    ph.innerHTML = basePH !== base ? L.phNote(fmt(sale(basePH))) : L.same;
+    ph.innerHTML = (basePH !== base ? L.phNote(fmt(sale(basePH))) : L.same) + (CHILD[tour] ? '<br>' + L.kid(...CHILD[tour].map((n) => fmt(sale(n)))) : '');
     if (incList) incList.innerHTML = t.inc.map((s) => `<li><span class="dot"></span>${s}</li>`).join('');
     if (tgh) tgh.style.display = tour === 'R' ? '' : 'none';
     if (infoList) infoList.innerHTML = [...t.info, ...L.pay].map(([k, v]) => `<div class="info-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');

@@ -112,6 +112,7 @@ async function handle(request, env) {
     const payload = {
       secret: env.VOUCHER_SECRET,
       tourType, date, people: rec.people != null ? Number(rec.people) : ws.people,
+      ...(Number(rec.children ?? ws.children) ? { adults: Number(rec.adults ?? ws.adults), children: Number(rec.children ?? ws.children) } : {}),   // 소인 (ERP 성인·소인 칸)
       pickup: rec.pickup || ws.pickup, meetingTime: rec.meetingTime || ws.meetingTime,
       nationality: rec.nationality || ws.nationality,
       totalPrice: (rec.totalPrice != null ? Number(rec.totalPrice) : 0) || ws.totalPrice || (info.amount && (info.amount.value || info.amount)),

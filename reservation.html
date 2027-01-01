@@ -176,9 +176,17 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
                 <span class="pax-name"><b data-en="Foreigner" data-ko="외국인" data-zh="外国人" data-ja="外国人" data-ru="Иностранцы">Foreigner</b><small id="pax-price-FOREIGN"></small></span>
                 <span class="pax-ctl"><button type="button" class="pax-btn" data-pax="paxForeign" data-step="-1" aria-label="−">−</button><input type="number" id="paxForeign" name="paxForeign" class="input-luxury pax-input" min="0" max="20" value="2" inputmode="numeric" required><button type="button" class="pax-btn" data-pax="paxForeign" data-step="1" aria-label="+">+</button></span>
               </div>
+              <div class="pax-row" data-child-row="FOREIGN" style="display:none;">
+                <span class="pax-name"><b data-en="Foreigner child" data-ko="외국인 소인" data-zh="外国儿童" data-ja="外国人のお子様" data-ru="Ребёнок (иностранец)">Foreigner child</b><small id="child-price-FOREIGN"></small></span>
+                <span class="pax-ctl"><button type="button" class="pax-btn" data-pax="childForeign" data-step="-1" aria-label="−">−</button><input type="number" id="childForeign" name="childForeign" class="input-luxury pax-input" min="0" max="20" value="0" inputmode="numeric"><button type="button" class="pax-btn" data-pax="childForeign" data-step="1" aria-label="+">+</button></span>
+              </div>
               <div class="pax-row">
                 <span class="pax-name"><b data-en="Filipino" data-ko="필리핀인" data-zh="菲律宾人" data-ja="フィリピン人" data-ru="Граждане Филиппин">Filipino</b><small id="pax-price-PH"></small></span>
                 <span class="pax-ctl"><button type="button" class="pax-btn" data-pax="paxPH" data-step="-1" aria-label="−">−</button><input type="number" id="paxPH" name="paxPH" class="input-luxury pax-input" min="0" max="20" value="0" inputmode="numeric" required><button type="button" class="pax-btn" data-pax="paxPH" data-step="1" aria-label="+">+</button></span>
+              </div>
+              <div class="pax-row" data-child-row="PH" style="display:none;">
+                <span class="pax-name"><b data-en="Filipino child" data-ko="필리핀인 소인" data-zh="菲律宾儿童" data-ja="フィリピン人のお子様" data-ru="Ребёнок (Филиппины)">Filipino child</b><small id="child-price-PH"></small></span>
+                <span class="pax-ctl"><button type="button" class="pax-btn" data-pax="childPH" data-step="-1" aria-label="−">−</button><input type="number" id="childPH" name="childPH" class="input-luxury pax-input" min="0" max="20" value="0" inputmode="numeric"><button type="button" class="pax-btn" data-pax="childPH" data-step="1" aria-label="+">+</button></span>
               </div>
             </div>
             <input type="hidden" id="people" name="people" value="2">
@@ -635,6 +643,11 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
       FOREIGN: { VF: 5820, F: 3600, R: 2820, T: 1920 }
     };
     window.PRICES = PRICES;
+    // 소인(만 3~5세) 요금 — 패스트트랙·VIP만 (사장님 2027-01-01). 레귤러·티켓은 소인 요금 없음
+    const CHILD_PRICES = { PH: { VF: 4820, F: 2700 }, FOREIGN: { VF: 4820, F: 3000 } };
+    // 예보·보자무싸 정산은 소인 넷가가 정해질 때까지 소인 요금을 열지 않는다 (정산금이 틀어짐)
+    const NO_CHILD_CODES = ['YEBO', 'BOJAMUSSA'];
+    window.wsChildPrice = (nat, tour) => (NO_CHILD_CODES.includes((document.getElementById('referralCode').value || '').trim().toUpperCase()) ? 0 : (CHILD_PRICES[nat] || {})[tour] || 0);
 
     // ── Referral discounts (per person, PHP) ──
     const REFERRAL_DISCOUNTS = {
@@ -642,7 +655,7 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
     };
     window.REFERRAL_DISCOUNTS = REFERRAL_DISCOUNTS;
 
-    function getDiscountPerPerson(code, tourType, nat) {
+    function getDiscountPerPerson(code, tourType, nat, child) {
       const upper = (code || '').trim().toUpperCase();
       return (REFERRAL_DISCOUNTS[upper] && REFERRAL_DISCOUNTS[upper][tourType]) || 0;
     }
@@ -662,9 +675,26 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
       ru: { FOREIGN: 'Иностранцы', PH: 'Филиппинцы', unit: '' }
     };
     const paxEls = { FOREIGN: document.getElementById('paxForeign'), PH: document.getElementById('paxPH') };
+    const childEls = { FOREIGN: document.getElementById('childForeign'), PH: document.getElementById('childPH') };
+    const CHILD_TXT = {
+      en: { child: 'child', adult: 'Adult', age: 'Ages 3–5', alone: 'Children must be booked together with an adult.' },
+      ko: { child: '소인', adult: '성인', age: '만 3–5세', alone: '소인은 성인과 함께 예약해 주세요.' },
+      zh: { child: '儿童', adult: '成人', age: '3–5岁', alone: '儿童须与成人一同预订。' },
+      ja: { child: 'お子様', adult: '大人', age: '3〜5歳', alone: 'お子様は大人の方と一緒にご予約ください。' },
+      ru: { child: 'ребёнок', adult: 'Взрослый', age: '3–5 лет', alone: 'Дети бронируются только вместе со взрослым.' }
+    };
+    // 소인 칸은 소인 요금이 있는 투어에서만. 레귤러 등으로 바꾸면 소인 인원을 성인 칸으로 옮긴다 (인원이 빠지지 않게)
+    function applyChildRows(tour) {
+      ['FOREIGN', 'PH'].forEach((nat) => {
+        const on = !!window.wsChildPrice(nat, tour), n = Number(childEls[nat].value) || 0;
+        document.querySelector(`[data-child-row="${nat}"]`).style.display = on ? '' : 'none';
+        if (!on && n) { paxEls[nat].value = Math.min(20, (Number(paxEls[nat].value) || 0) + n); childEls[nat].value = 0; }
+      });
+    }
     function paxCounts() {
       const c = (el) => Math.max(0, Math.min(20, Math.floor(Number(el.value) || 0)));
-      return { FOREIGN: c(paxEls.FOREIGN), PH: c(paxEls.PH) };
+      const kF = c(childEls.FOREIGN), kP = c(childEls.PH);
+      return { FOREIGN: c(paxEls.FOREIGN) + kF, PH: c(paxEls.PH) + kP, kids: { FOREIGN: kF, PH: kP } };   // 국적별 합계(소인 포함) + 그중 소인
     }
     // 국적별 인원 → 숨은 people(합계)·nationality(FOREIGN/PH/MIXED). 다른 스크립트(말룸파티 옵션,
     // VIP 최소 인원)는 people 칸을 보므로, 바뀌면 people에 이벤트를 다시 쏜다.
@@ -675,7 +705,8 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
       const natEl = document.getElementById('nationality');
       natEl.value = p.FOREIGN && p.PH ? 'MIXED' : (p.PH ? 'PH' : 'FOREIGN');
       const lang = (typeof currentLang !== 'undefined') ? currentLang : 'en';
-      paxEls.FOREIGN.setCustomValidity(sum < 1 ? (lang === 'ko' ? '인원을 1명 이상 입력해 주세요.' : 'Please add at least 1 guest.') : '');
+      const kids = p.kids.FOREIGN + p.kids.PH;
+      paxEls.FOREIGN.setCustomValidity(sum < 1 ? (lang === 'ko' ? '인원을 1명 이상 입력해 주세요.' : 'Please add at least 1 guest.') : kids && kids === sum ? (CHILD_TXT[lang] || CHILD_TXT.en).alone : '');
       if (String(peopleEl.value) !== String(sum)) {
         peopleEl.value = sum;
         peopleEl.dispatchEvent(new Event('input', { bubbles: true }));
@@ -687,10 +718,11 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
       el.value = Math.max(0, Math.min(20, (Number(el.value) || 0) + Number(b.dataset.step)));
       el.dispatchEvent(new Event('change', { bubbles: true }));
     }));
-    Object.values(paxEls).forEach((el) => { el.addEventListener('input', syncPax); el.addEventListener('change', syncPax); });
+    [...Object.values(paxEls), ...Object.values(childEls)].forEach((el) => { el.addEventListener('input', syncPax); el.addEventListener('change', syncPax); });
     function paxText(p, lang) {
       const L = PAX_LABEL[lang] || PAX_LABEL.en;
-      return ['FOREIGN', 'PH'].filter((k) => p[k]).map((k) => `${L[k]} ${p[k]}${L.unit}`).join(' · ') || '-';
+      const C = (CHILD_TXT[lang] || CHILD_TXT.en).child, kids = p.kids || {};
+      return ['FOREIGN', 'PH'].flatMap((k) => { const n = kids[k] || 0, a = p[k] - n; return [a ? `${L[k]} ${a}${L.unit}` : '', n ? `${L[k]} ${C} ${n}${L.unit}` : '']; }).filter(Boolean).join(' · ') || '-';
     }
 
     function currentPricePerPerson() {
@@ -714,15 +746,16 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
         ? (document.getElementById('pickupResort').value.trim() || '-')
         : (pickupSelect.selectedOptions[0] ? pickupSelect.selectedOptions[0].textContent : '-');
       const resortVal = document.getElementById('pickupResort').value.trim() || '-';
+      applyChildRows((document.querySelector('input[name="tourType"]:checked') || {}).value);
       syncPax();
-      const pax = paxCounts();
+      const pax = paxCounts(), kidsSum = pax.kids.FOREIGN + pax.kids.PH;
       const people = pax.FOREIGN + pax.PH;
       const nameVal = document.getElementById('name').value || '-';
       const emailVal = document.getElementById('email').value || '-';
       const emergencyVal = document.getElementById('emergencyContact').value || '-';
       const lang = (typeof currentLang !== 'undefined') ? currentLang : 'en';
       const nationalityVal = paxText(pax, lang);
-      const peopleVal = people ? (pax.FOREIGN && pax.PH ? `${people} (${nationalityVal})` : String(people)) : '-';
+      const peopleVal = people ? ((pax.FOREIGN && pax.PH) || kidsSum ? `${people} (${nationalityVal})` : String(people)) : '-';
       const tourVal = document.querySelector('input[name="tourType"]:checked').value;
 
       ['sum-package', 'rv-package'].forEach(id => document.getElementById(id).textContent = pkg);
@@ -756,8 +789,12 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
         const base = PRICES[nat][tourVal] || 0;
         const d = getDiscountPerPerson(refCode, tourVal, nat);
         unit[nat] = { base, net: base - d };
-        tourSum += (base - d) * pax[nat];
-        discountSum += d * pax[nat];
+        const cBase = window.wsChildPrice(nat, tourVal), cD = cBase ? getDiscountPerPerson(refCode, tourVal, nat, true) : 0, kids = cBase ? pax.kids[nat] : 0, grown = pax[nat] - kids;
+        unit[nat].child = { base: cBase, net: cBase - cD };
+        tourSum += (base - d) * grown + (cBase - cD) * kids;
+        discountSum += d * grown + cD * kids;
+        const CT = CHILD_TXT[lang] || CHILD_TXT.en, cTag = document.getElementById('child-price-' + nat);
+        if (cTag) cTag.innerHTML = cBase ? `${CT.age} · ` + (cD > 0 ? `<s>₱${cBase.toLocaleString()}</s> ₱${(cBase - cD).toLocaleString()}` : `₱${cBase.toLocaleString()}`) : '';
         const tag = document.getElementById('pax-price-' + nat);
         if (tag) tag.innerHTML = base ? (d > 0 ? `<s>₱${base.toLocaleString()}</s> ₱${(base - d).toLocaleString()}` : `₱${base.toLocaleString()}`) : '';
       });
@@ -773,6 +810,10 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
         document.getElementById('pp-price').innerHTML = (shown.length === 1 || samePrice)
           ? priceHtml(shown[0])
           : shown.map((k) => `${L[k]} ${priceHtml(k)}`).join(' / ');
+        if (kidsSum) {   // 소인이 있으면 성인·소인 요금을 나눠 보여준다
+          const CT = CHILD_TXT[lang] || CHILD_TXT.en, two = shown.length > 1;
+          document.getElementById('pp-price').innerHTML = shown.flatMap((k) => [pax[k] - pax.kids[k] ? `${two ? L[k] + ' ' : ''}${CT.adult} ${fmtPHP(unit[k].net)}` : '', pax.kids[k] ? `${two ? L[k] + ' ' : ''}${CT.child} ${fmtPHP(unit[k].child.net)}` : '']).filter(Boolean).join(' / ');
+        }
         document.getElementById('pp-total').innerHTML = (lang === 'ko' ? `총 ${people}명` : `Total for ${people}`) + ` <b>${fmtPHP(total)}</b>`;
       } else {
         pricePreview.style.display = 'none';
@@ -797,7 +838,7 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
       if (window.updateRouteMap) window.updateRouteMap(pickupVal);
     }
 
-    ['date', 'people', 'paxForeign', 'paxPH', 'pickup', 'name', 'email', 'referralCode', 'meetingTime', 'pickupResort'].forEach(id => {
+    ['date', 'people', 'paxForeign', 'paxPH', 'childForeign', 'childPH', 'pickup', 'name', 'email', 'referralCode', 'meetingTime', 'pickupResort'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateSummary);
       document.getElementById(id).addEventListener('change', updateSummary);
     });
@@ -1052,7 +1093,7 @@ if ((new URLSearchParams(location.search).get('ref') || '').toUpperCase() === 'A
   });
 </script>
 <script src="/js/addon.js?v=7"></script>
-<script type="module" src="js/reservation.js?v=1798610000"></script>
+<script type="module" src="js/reservation.js?v=1798790000"></script>
 <script src="/js/terms-link.js?v=1" defer></script>
 </body>
 </html>

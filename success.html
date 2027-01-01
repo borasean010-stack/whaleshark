@@ -253,7 +253,7 @@
           const r = pending.reservation;
           if (window.wsTrack) window.wsTrack('purchase', { tour: r.tourType, value: r.totalPrice, id: pending.reservationId });
           if (marked) await postToScript({
-            tourType: r.tourType, date: r.date, people: r.people,
+            tourType: r.tourType, date: r.date, people: r.people, ...(r.children ? { adults: r.adults, children: r.children } : {}),
             pickup: r.pickup, meetingTime: r.meetingTime, nationality: r.nationality,
             totalPrice: r.totalPrice, paymentStatus: 'paid', paymentMethod: 'Maya',
             currency: r.currency, name: r.name, email: r.email, malumpati: !!r.malumpati,

@@ -98,7 +98,8 @@ function syncVfMinPeople() {
   // 외국인·필리핀인 인원을 따로 받는 폼: 모자란 인원을 지금 고른 쪽(둘 다 0이면 외국인)에 더한다
   const pf = document.getElementById("paxForeign"), pp = document.getElementById("paxPH");
   if (pf && pp) {
-    const sum = (Number(pf.value) || 0) + (Number(pp.value) || 0);
+    const num = (id) => Number((document.getElementById(id) || {}).value) || 0;   // 소인도 인원에 넣는다
+    const sum = (Number(pf.value) || 0) + (Number(pp.value) || 0) + num("childForeign") + num("childPH");
     if (isVF && sum < VF_MIN_PEOPLE) {
       const tgt = (Number(pp.value) > 0 && !(Number(pf.value) > 0)) ? pp : pf;
       tgt.value = (Number(tgt.value) || 0) + (VF_MIN_PEOPLE - sum);
@@ -362,7 +363,10 @@ function getReservationData() {
   // 외국인·필리핀인을 한 예약에 섞을 수 있는 폼은 국적별 인원 × 국적별 요금으로 계산한다.
   // 화면의 updateSummary와 같은 식이어야 표시 금액과 결제 금액이 같다.
   const hasPax = formData.has("paxForeign") && formData.has("paxPH");
-  const pax = hasPax ? { FOREIGN: Number(formData.get("paxForeign")) || 0, PH: Number(formData.get("paxPH")) || 0 } : null;
+  // 소인(만 3~5세): 국적별 인원에 더하고, 금액만 소인 요금으로 계산한다 (요금이 없는 투어면 성인 요금)
+  const kids = { FOREIGN: hasPax ? Number(formData.get("childForeign")) || 0 : 0, PH: hasPax ? Number(formData.get("childPH")) || 0 : 0 };
+  const kidsSum = kids.FOREIGN + kids.PH;
+  const pax = hasPax ? { FOREIGN: (Number(formData.get("paxForeign")) || 0) + kids.FOREIGN, PH: (Number(formData.get("paxPH")) || 0) + kids.PH } : null;
   const people = hasPax ? pax.FOREIGN + pax.PH : Number(formData.get("people"));
   const nationality = hasPax ? (pax.FOREIGN && pax.PH ? "MIXED" : (pax.PH ? "PH" : "FOREIGN")) : formData.get("nationality");
   const discOf = (nat) => (window.getDiscountPerPerson ? window.getDiscountPerPerson(refCodeVal, tourType, nat) : 0);
@@ -373,7 +377,9 @@ function getReservationData() {
       if (!pax[nat]) continue;
       const base = window.PRICES && window.PRICES[nat] ? window.PRICES[nat][tourType] : null;
       if (!base) { ok = false; break; }
-      sum += (base - discOf(nat)) * pax[nat];
+      const childBase = window.wsChildPrice ? window.wsChildPrice(nat, tourType) : 0, k = childBase ? kids[nat] : 0;
+      const childDisc = k && window.getDiscountPerPerson ? window.getDiscountPerPerson(refCodeVal, tourType, nat, true) : 0;
+      sum += (base - discOf(nat)) * (pax[nat] - k) + (childBase - childDisc) * k;
     }
     tourSubtotal = ok ? sum : null;
   } else {
@@ -396,6 +402,7 @@ function getReservationData() {
     meetingTime: (tourType === "R" || tourType === "F" || tourType === "VF") ? (slotTime(formData.get("date"), tourType) || formData.get("meetingTime") || "") : "",
     nationality,
     ...(hasPax ? { paxForeign: pax.FOREIGN, paxPH: pax.PH } : {}),
+    ...(kidsSum ? { adults: people - kidsSum, children: kidsSum, childForeign: kids.FOREIGN, childPH: kids.PH } : {}),   // people 은 소인 포함 합계
     pricePerPerson,
     totalPrice,
     currency: "PHP",
@@ -410,7 +417,7 @@ function getReservationData() {
   };
 
   const valid = !!(reservation.tourType && reservation.date && reservation.pickup && reservation.nationality && reservation.name && reservation.email &&
-    reservation.people >= 1 && reservation.totalPrice > 0 &&
+    reservation.people >= 1 && reservation.people > kidsSum && reservation.totalPrice > 0 &&
     (reservation.tourType !== "VF" || reservation.resort));
   return { reservation, lang, t, valid };
 }
@@ -505,6 +512,7 @@ form.addEventListener("submit", async (e) => {
           pickup: reservation.pickup || '', meetingTime: reservation.meetingTime || '',
           nationality: reservation.nationality || '', totalPrice: reservation.totalPrice,
           paxForeign: reservation.paxForeign, paxPH: reservation.paxPH,
+          ...(reservation.children ? { adults: reservation.adults, children: reservation.children } : {}),
           currency: reservation.currency || 'PHP', lang: localStorage.getItem('ws_lang') || lang || 'en',
           malumpati: !!reservation.malumpati,
           path: location.pathname

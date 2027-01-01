@@ -86,6 +86,8 @@ const MALUMPATI_PARTNER_MARGIN = 1200;
 // 펠리즈: 손님 10% 할인만, 커미션·정산금 없음 (말룸파티 포함 예약도) — 사장님 2026-12-28
 const DISCOUNT_ONLY_PARTNERS = ["FELIZ"];
 const PAYOUT_PARTNERS = [...NET_PAYOUT_PARTNERS, ...COMMISSION_PARTNERS, ...DISCOUNT_ONLY_PARTNERS];
+// 인원 표시: 소인이 있으면 "3명 (소인 1)"
+const paxLabel = (d) => `${d.people}명${Number(d.children) ? ` (소인 ${Number(d.children)})` : ""}`;
 const malumpatiPeople = (d) => (d && d.malumpati ? (Number(d.people) || 0) : 0);
 const round2 = (n) => Math.round(n * 100) / 100;
 function isMayaPaid(d) {
@@ -320,7 +322,7 @@ function mayaPaid(data) {
 async function sendVoucherFor(d) {
   const body = JSON.stringify({
     secret: VOUCHER_SECRET,
-    tourType: d.tourType, date: d.date, people: d.people,
+    tourType: d.tourType, date: d.date, people: d.people, ...(d.children ? { adults: d.adults, children: d.children } : {}),
     pickup: d.pickup, meetingTime: d.meetingTime, nationality: d.nationality,
     totalPrice: d.totalPrice, paymentStatus: "paid", paymentMethod: "Maya",
     currency: d.currency || "PHP", name: d.name, email: d.email, lang: "en"
@@ -716,7 +718,7 @@ function renderReservations(querySnapshot) {
           ${data.paymentMethod ? `<div style="font-size:0.75rem; color:#10b981; margin-top:4px;">${paymentMethodLabel(data.paymentMethod)}</div>` : ''}
           ${data.balanceDue ? `<div style="font-size:0.75rem; color:var(--admin-warning); margin-top:4px; font-weight:700;">잔금 ${data.balanceDue.toLocaleString()} 현장결제</div>` : ''}
         </td>
-        <td>${data.people}명</td>
+        <td>${paxLabel(data)}</td>
         <td>${natLabel(data)}</td>
         <td>
           <div>${data.email}</div>
@@ -813,7 +815,7 @@ function renderReservations(querySnapshot) {
               : '<span style="color:var(--admin-text-muted);">-</span>'}</td>
             <td>${d.name}${vipHotelHtml(d)}</td>
             <td>${tourTypeBadge(d.tourType)}${malumpatiBadge(d)}</td>
-            <td>${d.people}명</td>
+            <td>${paxLabel(d)}</td>
             <td>₱${(d.totalPrice||0).toLocaleString()}</td>
             <td>${d.paymentStatus==='paid'?'<span style="color:#16a34a;font-weight:600;">결제완료</span>':'<span style="color:#ca8a04;">미결제</span>'}</td>
             <td>${d.referralCode ? `<span style="background:#f3e8ff;color:#7e22ce;font-size:.75rem;font-weight:700;padding:2px 7px;border-radius:4px;">${d.referralCode}</span>` : '<span style="color:var(--admin-text-muted);font-size:.75rem;">-</span>'}</td>
@@ -1009,7 +1011,7 @@ function buildVoucherPreviewHtml(data) {
             </td>
             <td style="width:50%;padding:12px 0;vertical-align:top;">
               <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">인원</div>
-              <div style="font-size:15px;font-weight:700;color:#0f172a;">${data.people || '-'}</div>
+              <div style="font-size:15px;font-weight:700;color:#0f172a;">${data.people || '-'}${data.children ? ` (소인 ${data.children})` : ''}</div>
             </td>
           </tr>
           <tr>
@@ -1622,7 +1624,7 @@ async function loadSettlement() {
           <td style="white-space:nowrap;color:var(--admin-text-muted);">${fmtPaidAt(r.createdAt)}</td>
           <td>${r.name || "-"}</td>
           <td>${tourTypeBadge(r.tourType)}${malumpatiBadge(r)}</td>
-          <td>${r.people}명</td>
+          <td>${paxLabel(r)}</td>
           <td>${r.referralCode ? `<span style="background:#f3e8ff;color:#7e22ce;font-size:.75rem;font-weight:700;padding:2px 7px;border-radius:4px;">${r.referralCode}</span>` : "-"}</td>
           <td>${fmtPeso2(r.totalPrice)}</td>
           <td style="color:#be123c;">− ${fmtPeso2(f)}</td>
@@ -1796,7 +1798,7 @@ async function loadReferralCodes() {
                 <td style="padding:8px 12px;">${r.date}</td>
                 <td style="padding:8px 12px;">${r.name}</td>
                 <td style="padding:8px 12px;">${TOUR_LABELS[r.tourType] || r.tourType}</td>
-                <td style="padding:8px 12px;text-align:center;">${r.people}명</td>
+                <td style="padding:8px 12px;text-align:center;">${paxLabel(r)}</td>
                 <td style="padding:8px 12px;font-weight:700;">₱${(r.totalPrice||0).toLocaleString()}</td>
                 <td style="padding:8px 12px;">${r.paymentStatus === 'paid' ? '<span style="color:#16a34a;font-weight:600;">결제완료</span>' : '<span style="color:#ca8a04;">미결제</span>'}</td>
                 <td style="padding:8px 12px;"><span style="padding:2px 8px;border-radius:6px;font-size:0.78rem;font-weight:600;background:${r.status==='confirmed'?'#dcfce7':r.status==='pending'?'#fef9c3':'#fee2e2'};color:${r.status==='confirmed'?'#16a34a':r.status==='pending'?'#ca8a04':'#dc2626'}">${STATUS_LABELS[r.status]||r.status}</span></td>
@@ -2166,7 +2168,7 @@ async function loadPartner() {
           <tr data-id="${r.id}">
             <td style="padding:8px 12px;font-weight:600;">${r.date}</td>
             <td style="padding:8px 12px;">${r.name}<div style="font-size:0.75rem;color:var(--admin-text-muted);">${r.email||''}</div></td>
-            <td style="padding:8px 12px;text-align:center;">${r.people}명</td>
+            <td style="padding:8px 12px;text-align:center;">${paxLabel(r)}</td>
             <td style="padding:8px 12px;">${natLabel(r)}</td>
             <td style="padding:8px 12px;font-weight:700;">₱${(r.totalPrice||0).toLocaleString()}${payoutLine(r)}</td>
             <td style="padding:8px 12px;">${r.paymentStatus==='paid'?'<span style="color:#16a34a;font-weight:600;">결제완료</span>':'<span style="color:#ca8a04;">미결제</span>'}</td>
@@ -2278,7 +2280,7 @@ async function loadPartner() {
                     <tr>
                       <td style="padding:7px 12px;">${r.date}</td>
                       <td style="padding:7px 12px;">${r.name}</td>
-                      <td style="padding:7px 12px;text-align:center;">${r.people}명</td>
+                      <td style="padding:7px 12px;text-align:center;">${paxLabel(r)}</td>
                       <td style="padding:7px 12px;font-weight:700;">₱${(r.totalPrice||0).toLocaleString()}${payoutLine(r)}</td>
                       <td style="padding:7px 12px;">${r.paymentStatus==='paid'?'<span style="color:#16a34a;font-weight:600;">완료</span>':'<span style="color:#ca8a04;">미결제</span>'}</td>
                       <td style="padding:7px 12px;"><span style="padding:2px 7px;border-radius:5px;font-size:0.75rem;font-weight:600;background:${r.status==='confirmed'?'#dcfce7':r.status==='pending'?'#fef9c3':'#fee2e2'};color:${r.status==='confirmed'?'#16a34a':r.status==='pending'?'#ca8a04':'#dc2626'}">${STATUS_LABELS[r.status]||r.status}</span></td>
