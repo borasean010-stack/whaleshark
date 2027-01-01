@@ -323,6 +323,7 @@ function paintTimes() {
   note.style.display = pick ? "none" : "block";
   const txt = "Meeting Time: " + sel.value + " AM";
   if (!pick && note.textContent !== txt) note.textContent = txt;
+  sel.dataset.slots = tour;   // 폼의 updateMeetingTime 이 시간을 다시 적지 않게
   painting = false;
 }
 function applySlots() {

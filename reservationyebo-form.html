@@ -411,6 +411,9 @@
 
     function updateMeetingTime() {
       const selectedValue = document.querySelector('input[name="tourType"]:checked').value;
+      // ERP 슬롯으로 시간 목록을 그려 둔 상태(js/reservation.js paintTimes)면 손님이 고른 시간을 07:30으로 되돌리지 않는다
+      if (meetingSelect.dataset.slots !== selectedValue) delete meetingSelect.dataset.slots;
+      if (selectedValue === 'F' && meetingSelect.dataset.slots === 'F') return;
 
       // 레귤러는 TGH 그릴하우스(스테이션 3) 08:00, 나머지는 졸리비 07:30
       const isR = selectedValue === 'R';
@@ -873,7 +876,7 @@
     });
   });
 </script>
-<script type="module" src="js/reservation.js?v=1798610000"></script>
+<script type="module" src="js/reservation.js?v=1798800000"></script>
 <script src="/js/terms-link.js?v=1" defer></script>
 </body>
 </html>

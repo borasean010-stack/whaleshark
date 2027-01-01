@@ -463,6 +463,9 @@
 
     function updateMeetingTime() {
       const selectedValue = document.querySelector('input[name="tourType"]:checked').value;
+      // ERP 슬롯으로 시간 목록을 그려 둔 상태(js/reservation.js paintTimes)면 손님이 고른 시간을 07:30으로 되돌리지 않는다
+      if (meetingSelect.dataset.slots !== selectedValue) delete meetingSelect.dataset.slots;
+      if (selectedValue === 'F' && meetingSelect.dataset.slots === 'F') return;
 
       applyMeetingPlace(selectedValue);
       if (selectedValue === 'VF') {
@@ -1082,7 +1085,7 @@
   });
 </script>
 <script src="/js/addon.js?v=7"></script>
-<script type="module" src="js/reservation.js?v=1798790000"></script>
+<script type="module" src="js/reservation.js?v=1798800000"></script>
 <script src="/js/terms-link.js?v=1" defer></script>
 </body>
 </html>
